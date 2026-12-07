@@ -7,13 +7,15 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['name'])]
+#[Fillable(['nombre'])]
 class TutorRequestStatus extends Model
 {
+    protected $table = 'estados_solicitud_tutor';
+
     use HasFactory;
 
     public function projects(): HasMany
     {
-        return $this->hasMany(Project::class);
+        return $this->hasMany(Project::class, 'estado_solicitud_tutor_id');
     }
 }

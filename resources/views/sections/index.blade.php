@@ -3,7 +3,7 @@
         
         <!-- Encabezado -->
         <div class="flex justify-between items-center mb-6">
-            <x-heading level="h1">{{ __('Sections') }}</x-heading>
+            <x-heading level="h1">{{ 'Secciones' }}</x-heading>
             
             <div class="flex flex-wrap gap-2 items-center">
                 <!-- Botón para Cerrar Periodo -->
@@ -16,36 +16,36 @@
                     icon="warning"
                 >
                     <button type="button" class="bg-red-50 text-red-600 border border-red-200 px-4 py-2 rounded-md text-sm font-semibold hover:bg-red-100 transition">
-                        {{ __('Close Active Period') }}
+                        {{ 'Cerrar Periodo Activo' }}
                     </button>
                 </x-confirm-action>
 
                 <!-- Botón para Clonar Periodo (Abre un pequeño formulario con Alpine) -->
                 <div x-data="{ openClone: false }" class="relative">
                     <button @click="openClone = !openClone" class="bg-gray-100 text-gray-700 border border-gray-300 px-4 py-2 rounded-md text-sm font-semibold hover:bg-gray-200 transition">
-                        {{ __('Clone Period') }}
+                        {{ 'Clonar Periodo' }}
                     </button>
                     
                     <div x-show="openClone" @click.away="openClone = false" class="absolute right-0 mt-2 w-64 bg-white p-4 rounded shadow-lg border border-gray-200 z-50" style="display: none;">
                         <form action="{{ route('sections.clonePeriod') }}" method="POST">
                             @csrf
                             <div class="mb-2">
-                                <label class="text-xs font-bold text-gray-600">{{ __('Current Period') }}</label>
+                                <label class="text-xs font-bold text-gray-600">{{ 'Periodo Actual' }}</label>
                                 <input type="text" name="current_period" placeholder="2024-2025" class="w-full text-sm rounded border-gray-300" required>
                             </div>
                             <div class="mb-3">
-                                <label class="text-xs font-bold text-gray-600">{{ __('New Period') }}</label>
+                                <label class="text-xs font-bold text-gray-600">{{ 'Periodo Nuevo' }}</label>
                                 <input type="text" name="new_period" placeholder="2025-2026" class="w-full text-sm rounded border-gray-300" required>
                             </div>
                             <button type="submit" class="w-full bg-upta-600 text-white text-xs font-bold py-2 rounded hover:bg-upta-700">
-                                {{ __('Clone Now') }}
+                                {{ 'Clonar Ahora' }}
                             </button>
                         </form>
                     </div>
                 </div>
 
                 <a href="{{ route('sections.create') }}" class="bg-upta-600 text-white px-4 py-2 rounded-md text-sm font-semibold hover:bg-upta-700 transition shadow-sm">
-                    {{ __('Create Section') }}
+                    {{ 'Crear Sección' }}
                 </a>
             </div>
         </div>
@@ -55,35 +55,35 @@
             <table class="min-w-full divide-y divide-gray-200">
                 <thead class="bg-upta-50">
                     <tr>
-                        <th class="px-6 py-3 text-left text-xs font-bold text-upta-900 uppercase tracking-wider">{{ __('Section') }}</th>
-                        <th class="px-6 py-3 text-left text-xs font-bold text-upta-900 uppercase tracking-wider">{{ __('Trayecto') }}</th>
-                        <th class="px-6 py-3 text-left text-xs font-bold text-upta-900 uppercase tracking-wider">{{ __('Period') }}</th>
-                        <th class="px-6 py-3 text-left text-xs font-bold text-upta-900 uppercase tracking-wider">{{ __('Advisor (Teacher)') }}</th>
-                        <th class="px-6 py-3 text-center text-xs font-bold text-upta-900 uppercase tracking-wider">{{ __('Actions') }}</th>
+                        <th class="px-6 py-3 text-left text-xs font-bold text-upta-900 uppercase tracking-wider">{{ 'Sección' }}</th>
+                        <th class="px-6 py-3 text-left text-xs font-bold text-upta-900 uppercase tracking-wider">{{ 'Trayecto' }}</th>
+                        <th class="px-6 py-3 text-left text-xs font-bold text-upta-900 uppercase tracking-wider">{{ 'Periodo' }}</th>
+                        <th class="px-6 py-3 text-left text-xs font-bold text-upta-900 uppercase tracking-wider">{{ 'Asesor (Docente)' }}</th>
+                        <th class="px-6 py-3 text-center text-xs font-bold text-upta-900 uppercase tracking-wider">{{ 'Acciones' }}</th>
                     </tr>
                 </thead>
                 <tbody class="bg-white divide-y divide-gray-200">
                     @forelse ($sections as $section)
                         <tr class="hover:bg-gray-50">
                             <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                                {{ $section->name }}
+                                {{ $section->nombre }}
                             </td>
                             <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                {{ $section->trayecto->name }}
+                                {{ $section->trayecto->nombre }}
                             </td>
 
                             <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                {{ $section->period }} 
-                                @if(!$section->is_active)
-                                    <span class="text-xs text-red-500 font-bold ml-1">({{ __('Closed') }})</span>
+                                {{ $section->periodo }} 
+                                @if(!$section->activo)
+                                    <span class="text-xs text-red-500 font-bold ml-1">({{ 'Cerrado' }})</span>
                                 @endif
                             </td>
 
                             <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                                 @if($section->activeTeacher->first())
-                                    {{ $section->activeTeacher->first()->name }}
+                                    {{ $section->activeTeacher->first()->nombre }}
                                 @else
-                                    <span class="text-gray-400 italic text-xs">{{ __('No advisor assigned') }}</span>
+                                    <span class="text-gray-400 italic text-xs">{{ 'Sin asesor asignado' }}</span>
                                 @endif
                             </td>
 
@@ -91,7 +91,7 @@
                                 <div class="flex items-center justify-center space-x-3">
                                     
                                     <!-- Botón Editar -->
-                                    <a href="{{ route('sections.edit', $section) }}" class="text-upta-600 hover:text-upta-900 transition-colors" title="{{ __('Edit') }}">
+                                    <a href="{{ route('sections.edit', $section) }}" class="text-upta-600 hover:text-upta-900 transition-colors" title="{{ 'Editar' }}">
                                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
                                     </a>
 
@@ -108,7 +108,7 @@
                     @empty
                         <tr>
                             <td colspan="5" class="px-6 py-10 text-center text-gray-500">
-                                {{ __('No sections found.') }}
+                                {{ 'No se encontraron secciones.' }}
                             </td>
                         </tr>
                     @endforelse

@@ -22,13 +22,13 @@ class TutorController extends Controller
         // 1. Solicitudes pendientes
         $requests = Project::with(['section.trayecto', 'investigationLine', 'students.enrollment.student'])
             ->where('tutor_id', auth()->id())
-            ->where('tutor_request_status_id', TutorRequestStatus::PENDING->value)
+            ->where('estado_solicitud_tutor_id', TutorRequestStatus::PENDING->value)
             ->orderBy('updated_at', 'desc')
         ->paginate(10); // O get() si prefieres no paginar
 
         $activeProjects = Project::with(['section.trayecto', 'investigationLine'])
             ->where('tutor_id', auth()->id())
-            ->where('tutor_request_status_id', TutorRequestStatus::ACCEPTED->value)
+            ->where('estado_solicitud_tutor_id', TutorRequestStatus::ACCEPTED->value)
             ->orderBy('updated_at', 'desc')
         ->get();
 
@@ -47,11 +47,11 @@ class TutorController extends Controller
                 $teacher = User::whereKey(auth()->id())->lockForUpdate()->firstOrFail();
 
                 if ($lockedProject->tutor_id !== $teacher->id
-                    || $lockedProject->tutor_request_status_id !== TutorRequestStatus::PENDING->value) {
+                    || $lockedProject->estado_solicitud_tutor_id !== TutorRequestStatus::PENDING->value) {
                     throw new \RuntimeException('Esta solicitud ya no está pendiente.');
                 }
 
-                if ($teacher->status_id !== UserStatus::ACTIVE->value) {
+                if ($teacher->estado_id !== UserStatus::ACTIVE->value) {
                     throw new \RuntimeException('Tu cuenta no está activa.');
                 }
 
@@ -60,16 +60,16 @@ class TutorController extends Controller
                 }
 
                 $lockedProject->update([
-                    'tutor_request_status_id' => TutorRequestStatus::ACCEPTED->value,
+                    'estado_solicitud_tutor_id' => TutorRequestStatus::ACCEPTED->value,
                 ]);
             });
         } catch (\RuntimeException $e) {
             return back()->with('error', $e->getMessage());
         }
 
-        AuditLog::record('accept_tutor', 'Aceptó la tutoría del proyecto: ' . $project->title);
+        AuditLog::record('accept_tutor', 'Aceptó la tutoría del proyecto: ' . $project->titulo);
 
-        $this->notifyStudents($project, 'Tutor Aceptado', 'El docente ' . auth()->user()->name . ' ha aceptado ser su tutor.');
+        $this->notifyStudents($project, 'Tutor Aceptado', 'El docente ' . auth()->user()->nombre . ' ha aceptado ser su tutor.');
 
         return back()->with('success', __('You have accepted the tutoring request.'));
     }
@@ -80,7 +80,7 @@ class TutorController extends Controller
             abort(403);
         }
 
-        if ($project->tutor_request_status_id !== TutorRequestStatus::PENDING->value) {
+        if ($project->estado_solicitud_tutor_id !== TutorRequestStatus::PENDING->value) {
             return back()->with('error', __('This tutoring request is no longer pending.'));
         }
 
@@ -88,20 +88,20 @@ class TutorController extends Controller
             $lockedProject = Project::whereKey($project->id)->lockForUpdate()->firstOrFail();
 
             if ($lockedProject->tutor_id !== auth()->id()
-                || $lockedProject->tutor_request_status_id !== TutorRequestStatus::PENDING->value) {
+                || $lockedProject->estado_solicitud_tutor_id !== TutorRequestStatus::PENDING->value) {
                 abort(409, 'This tutoring request is no longer pending.');
             }
 
             // Limpiamos el tutor_id para que el estudiante elija otro
             $lockedProject->update([
                 'tutor_id' => null,
-                'tutor_request_status_id' => TutorRequestStatus::REJECTED->value,
+                'estado_solicitud_tutor_id' => TutorRequestStatus::REJECTED->value,
             ]);
         });
 
-        AuditLog::record('reject_tutor', 'Rechazó la tutoría del proyecto: ' . $project->title);
+        AuditLog::record('reject_tutor', 'Rechazó la tutoría del proyecto: ' . $project->titulo);
 
-        $this->notifyStudents($project, 'Tutor Rechazado', 'El docente ' . auth()->user()->name . ' ha rechazado la solicitud. Por favor, seleccione otro tutor.');
+        $this->notifyStudents($project, 'Tutor Rechazado', 'El docente ' . auth()->user()->nombre . ' ha rechazado la solicitud. Por favor, seleccione otro tutor.');
 
         return back()->with('success', __('You have rejected the tutoring request.'));
     }
@@ -116,41 +116,41 @@ class TutorController extends Controller
             return redirect()->route('dashboard');
         }
 
-        $enrollment = $user->enrollments()->where('is_active', true)->first();
+        $enrollment = $user->enrollments()->where('activo', true)->first();
 
         if (!$enrollment) {
             return redirect()->route('dashboard')->with('error', __('You do not have an active enrollment.'));
         }
 
-        $projectStudent = ProjectStudent::where('enrollment_id', $enrollment->id)->first();
+        $projectStudent = ProjectStudent::where('inscripcion_id', $enrollment->id)->first();
         $project = $projectStudent ? $projectStudent->project : null;
 
         $availableTeachers = collect();
         $tutorLogs = collect();
 
         if ($project) {
-            $canRequestTutor = in_array($project->tutor_request_status_id, [
+            $canRequestTutor = in_array($project->estado_solicitud_tutor_id, [
                 TutorRequestStatus::NO_REQUEST->value,
                 TutorRequestStatus::REJECTED->value,
             ], true);
 
-            if ($project->status_id === UserStatus::ACTIVE->value && $project->section->is_active && $canRequestTutor) {
+            if ($project->estado_id === UserStatus::ACTIVE->value && $project->section->activo && $canRequestTutor) {
 
                 // 1. Asesor actual de la sección (no el histórico del proyecto)
-                $advisorUserId = $project->section->activeTeacher()->value('users.id');
+                $advisorUserId = $project->section->activeTeacher()->value('usuarios.id');
 
                 // 2. Traemos a los docentes EXCLUYENDO al asesor
                 $availableTeachers = User::role('docente')
-                    ->where('status_id', UserStatus::ACTIVE->value)
+                    ->where('estado_id', UserStatus::ACTIVE->value)
                     ->when($advisorUserId, function ($query) use ($advisorUserId) {
                         return $query->where('id', '!=', $advisorUserId);
                     })
-                    ->orderBy('name')
+                    ->orderBy('nombre')
                     ->get();
             }
 
-            if ($project->tutor_request_status_id === TutorRequestStatus::ACCEPTED->value) {
-                $tutorLogs = $project->tutorLogs()->orderBy('meeting_date', 'desc')->get();
+            if ($project->estado_solicitud_tutor_id === TutorRequestStatus::ACCEPTED->value) {
+                $tutorLogs = $project->tutorLogs()->orderBy('fecha_reunion', 'desc')->get();
             }
         }
 
@@ -164,7 +164,7 @@ class TutorController extends Controller
         // Solo un integrante del proyecto puede solicitar tutor.
         $isMember = $project->students()
             ->whereHas('enrollment', function ($query) use ($user) {
-                $query->where('user_id', $user->id);
+                $query->where('usuario_id', $user->id);
             })
             ->exists();
 
@@ -172,19 +172,19 @@ class TutorController extends Controller
             abort(403, 'No tienes permiso para solicitar tutor para este proyecto.');
         }
 
-        if ($project->section->trayecto->number == 1) {
+        if ($project->section->trayecto->numero == 1) {
             return back()->with('error', __('Trayecto 1 students do not require an academic tutor.'));
         }
 
         if (! AcademicActivity::isOpen('tutor_request')) {
-            return back()->with('error', __('The tutor request period has closed.'));
+            return back()->with('error', __('The tutor request periodo has closed.'));
         }
 
-        $request->validate(['tutor_id' => ['required', 'exists:users,id']]);
+        $request->validate(['tutor_id' => ['required', 'exists:usuarios,id']]);
 
         // Solo docentes activos pueden ser tutores.
         $teacher = User::role('docente')
-            ->where('status_id', UserStatus::ACTIVE->value)
+            ->where('estado_id', UserStatus::ACTIVE->value)
             ->find($request->tutor_id);
 
         if (! $teacher) {
@@ -192,7 +192,7 @@ class TutorController extends Controller
         }
 
         // No se puede reemplazar un tutor ya aceptado ni pisar una solicitud pendiente.
-        if (! in_array($project->tutor_request_status_id, [TutorRequestStatus::NO_REQUEST->value, TutorRequestStatus::REJECTED->value], true)
+        if (! in_array($project->estado_solicitud_tutor_id, [TutorRequestStatus::NO_REQUEST->value, TutorRequestStatus::REJECTED->value], true)
             || $project->tutor_id !== null) {
             return back()->with('error', __('This project already has a tutor or a pending request.'));
         }
@@ -202,17 +202,17 @@ class TutorController extends Controller
         }
 
         // 1. El proyecto debe estar aprobado
-        if ($project->status_id !== UserStatus::ACTIVE->value) {
+        if ($project->estado_id !== UserStatus::ACTIVE->value) {
             return back()->with('error', __('Your project must be approved before selecting a tutor.'));
         }
 
         // 2. La sección debe estar abierta
-        if (! $project->section->is_active) {
-            return back()->with('error', __('You cannot request a tutor because the academic period is closed.'));
+        if (! $project->section->activo) {
+            return back()->with('error', __('You cannot request a tutor because the academic periodo is closed.'));
         }
 
         // 3. El Asesor actual de la sección NO puede ser el Tutor
-        $advisorUserId = $project->section->activeTeacher()->value('users.id');
+        $advisorUserId = $project->section->activeTeacher()->value('usuarios.id');
 
         if ($advisorUserId && (int) $advisorUserId === (int) $teacher->id) {
             return back()->with('error', __('The subject advisor cannot be selected as your project tutor.'));
@@ -229,14 +229,14 @@ class TutorController extends Controller
 
                 $project->update([
                     'tutor_id' => $lockedTeacher->id,
-                    'tutor_request_status_id' => TutorRequestStatus::PENDING->value,
+                    'estado_solicitud_tutor_id' => TutorRequestStatus::PENDING->value,
                 ]);
             });
         } catch (\RuntimeException $e) {
             return back()->with('error', $e->getMessage());
         }
 
-        AuditLog::record('request_tutor', 'Solicitó al docente ' . $teacher->name . ' como tutor del proyecto: ' . $project->title);
+        AuditLog::record('request_tutor', 'Solicitó al docente ' . $teacher->nombre . ' como tutor del proyecto: ' . $project->titulo);
 
         $teacher->notify(new TutorRequested($project));
 
@@ -254,16 +254,16 @@ class TutorController extends Controller
     public function calculateFairQuota()
     {
         // 1. Contar proyectos que necesitan tutor (Aprobados, sin tutor, no Trayecto 1)
-        $totalProjects = Project::where('status_id', UserStatus::ACTIVE->value)
+        $totalProjects = Project::where('estado_id', UserStatus::ACTIVE->value)
             ->whereNull('tutor_id')
             ->whereHas('section.trayecto', function($q) {
-                $q->where('number', '!=', 1);
+                $q->where('numero', '!=', 1);
             })
         ->count();
 
         // 2. Contar docentes activos disponibles
         $totalTeachers = User::role('docente')
-            ->where('status_id', UserStatus::ACTIVE->value)
+            ->where('estado_id', UserStatus::ACTIVE->value)
         ->count();
 
         if ($totalTeachers === 0 || $totalProjects === 0) {
@@ -275,16 +275,16 @@ class TutorController extends Controller
 
         // 4. Aplicar solo a docentes activos y nunca por debajo de su carga ya aceptada.
         $teachers = User::role('docente')
-            ->where('status_id', UserStatus::ACTIVE->value)
+            ->where('estado_id', UserStatus::ACTIVE->value)
             ->get();
 
         foreach ($teachers as $teacher) {
             $acceptedLoad = $teacher->tutoredProjects()
-                ->where('tutor_request_status_id', TutorRequestStatus::ACCEPTED->value)
+                ->where('estado_solicitud_tutor_id', TutorRequestStatus::ACCEPTED->value)
                 ->count();
 
             $teacher->update([
-                'max_tutored_projects' => max($fairQuota, $acceptedLoad),
+                'maximo_proyectos_tutorados' => max($fairQuota, $acceptedLoad),
             ]);
         }
 
@@ -298,15 +298,15 @@ class TutorController extends Controller
         abort_unless(auth()->user()->hasAnyRole(['admin', 'coordinador']), 403);
 
         $request->validate([
-            'user_id' => ['required', 'exists:users,id'],
+            'usuario_id' => ['required', 'exists:usuarios,id'],
         ]);
 
-        $teacher = User::role('docente')->findOrFail($request->user_id);
-        $teacher->increment('max_tutored_projects', 1);
+        $teacher = User::role('docente')->findOrFail($request->usuario_id);
+        $teacher->increment('maximo_proyectos_tutorados', 1);
 
-        AuditLog::record('increase_capacity', 'Amplió el cupo de tutorías del docente ' . $teacher->name . '.');
+        AuditLog::record('increase_capacity', 'Amplió el cupo de tutorías del docente ' . $teacher->nombre . '.');
 
-        return back()->with('success', __('Tutoring capacity increased by 1 for :name.', ['name' => $teacher->name]));
+        return back()->with('success', __('Tutoring capacity increased by 1 for :name.', ['nombre' => $teacher->nombre]));
     }
 
         // 1. Vista de la mesa de asignación para el coordinador
@@ -314,16 +314,16 @@ class TutorController extends Controller
     {
         // Proyectos que necesitan tutor (Aprobados, sin tutor, no Trayecto 1)
         $unassignedProjects = Project::with(['section.trayecto', 'students.enrollment.student'])
-            ->where('status_id', UserStatus::ACTIVE->value)
+            ->where('estado_id', UserStatus::ACTIVE->value)
             ->whereNull('tutor_id')
             ->whereHas('section.trayecto', function($q) {
-                $q->where('number', '!=', 1);
+                $q->where('numero', '!=', 1);
             })
         ->get();
 
         // Docentes con cupos disponibles
         $teachers = User::role('docente')
-            ->where('status_id', UserStatus::ACTIVE->value)
+            ->where('estado_id', UserStatus::ACTIVE->value)
             ->get()
         ->filter(function($teacher) {
             return $teacher->availableTutorSlots() > 0;
@@ -336,10 +336,10 @@ class TutorController extends Controller
     public function manualAssign(Request $request, Project $project)
     {
         $request->validate([
-            'tutor_id' => ['required', 'exists:users,id'],
+            'tutor_id' => ['required', 'exists:usuarios,id'],
         ]);
 
-        if ($project->status_id !== UserStatus::ACTIVE->value) {
+        if ($project->estado_id !== UserStatus::ACTIVE->value) {
             return back()->with('error', __('Only approved projects can receive a tutor.'));
         }
 
@@ -347,19 +347,19 @@ class TutorController extends Controller
             return back()->with('error', __('This project already has a tutor assigned.'));
         }
 
-        if ($project->section->trayecto->number == 1) {
+        if ($project->section->trayecto->numero == 1) {
             return back()->with('error', __('Trayecto 1 projects do not require a tutor.'));
         }
 
         $teacher = User::role('docente')
-            ->where('status_id', UserStatus::ACTIVE->value)
+            ->where('estado_id', UserStatus::ACTIVE->value)
             ->find($request->tutor_id);
 
         if (! $teacher) {
             return back()->with('error', __('The selected user is not an active teacher.'));
         }
 
-        $advisorUserId = $project->section->activeTeacher()->value('users.id');
+        $advisorUserId = $project->section->activeTeacher()->value('usuarios.id');
 
         if ($advisorUserId && (int) $advisorUserId === (int) $teacher->id) {
             return back()->with('error', __('The subject advisor cannot be the project tutor.'));
@@ -380,17 +380,17 @@ class TutorController extends Controller
 
                 $lockedProject->update([
                     'tutor_id' => $lockedTeacher->id,
-                    'tutor_request_status_id' => TutorRequestStatus::ACCEPTED->value,
+                    'estado_solicitud_tutor_id' => TutorRequestStatus::ACCEPTED->value,
                 ]);
             });
         } catch (\RuntimeException $e) {
             return back()->with('error', $e->getMessage());
         }
 
-        AuditLog::record('assign_tutor', 'Asignó al docente ' . $teacher->name . ' como tutor del proyecto: ' . $project->title);
+        AuditLog::record('assign_tutor', 'Asignó al docente ' . $teacher->nombre . ' como tutor del proyecto: ' . $project->titulo);
 
         $teacher->notify(new TutorRequested($project));
-        $this->notifyStudents($project, 'Tutor Asignado', 'La coordinación asignó al docente ' . $teacher->name . ' como su tutor.');
+        $this->notifyStudents($project, 'Tutor Asignado', 'La coordinación asignó al docente ' . $teacher->nombre . ' como su tutor.');
 
         return back()->with('success', __('Tutor assigned successfully.'));
     }

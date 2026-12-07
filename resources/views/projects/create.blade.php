@@ -4,7 +4,7 @@
             <a href="{{ route('projects.index') }}" class="text-gray-500 hover:text-upta-600">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
             </a>
-            <x-heading level="h1" class="mb-0">{{ __('Register Project') }}</x-heading>
+            <x-heading level="h1" class="mb-0">{{ 'Registrar Proyecto' }}</x-heading>
         </div>
 
         <div class="bg-white shadow-md rounded-lg p-6 border border-gray-200">
@@ -13,9 +13,9 @@
 
                 <!-- Título -->
                 <div class="mb-4">
-                    <label class="block text-sm font-medium text-gray-700">{{ __('Project Title') }}</label>
-                    <input type="text" name="title" value="{{ old('title') }}" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-upta-500 focus:ring-upta-500" required>
-                    @error('title') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
+                    <label class="block text-sm font-medium text-gray-700">{{ 'Título del Proyecto' }}</label>
+                    <input type="text" name="titulo" value="{{ old('titulo') }}" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-upta-500 focus:ring-upta-500" required>
+                    @error('titulo') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
                 </div>
 
                 <!-- Eje Temático (Informativo) -->
@@ -25,9 +25,9 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                     </svg>
                     <div>
-                        <h4 class="text-sm font-bold text-upta-900">{{ __('Thematic Axis:') }} {{ $thematicAxis->name }}</h4>
+                        <h4 class="text-sm font-bold text-upta-900">{{ 'Eje Temático:' }} {{ $thematicAxis->nombre }}</h4>
                         <p class="text-xs text-upta-700 mt-1">
-                            {{ __('Your project must strictly align with this thematic axis based on your academic year. The investigation lines below are restricted to this framework.') }}
+                            {{ 'Tu proyecto debe alinearse estrictamente con este eje temático según tu año académico. Las líneas de investigación mostradas a continuación están restringidas a este marco.' }}
                         </p>
                     </div>
                 </div>
@@ -35,26 +35,26 @@
 
                 <!-- Línea de Investigación -->
                 <div class="mb-4">
-                    <label class="block text-sm font-medium text-gray-700">{{ __('Investigation Line') }}</label>
-                    <select name="investigation_line_id" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-upta-500 focus:ring-upta-500" required>
-                        <option value="">{{ __('Select a line') }}</option>
+                    <label class="block text-sm font-medium text-gray-700">{{ 'Línea de Investigación' }}</label>
+                    <select name="linea_investigacion_id" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-upta-500 focus:ring-upta-500" required>
+                        <option value="">{{ 'Seleccione una línea' }}</option>
                         @foreach ($investigationLines as $line)
-                            <option value="{{ $line->id }}" {{ old('investigation_line_id') == $line->id ? 'selected' : '' }}>{{ $line->name }}</option>
+                            <option value="{{ $line->id }}" {{ old('linea_investigacion_id') == $line->id ? 'selected' : '' }}>{{ $line->nombre }}</option>
                         @endforeach
                     </select>
-                    @error('investigation_line_id') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
+                    @error('linea_investigacion_id') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
                 </div>
 
                 <!-- Justificación -->
                 <div class="mb-6">
-                    <label class="block text-sm font-medium text-gray-700">{{ __('Justification') }}</label>
-                    <textarea name="justification" rows="4" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-upta-500 focus:ring-upta-500" required>{{ old('justification') }}</textarea>
-                    @error('justification') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
+                    <label class="block text-sm font-medium text-gray-700">{{ 'Justificación' }}</label>
+                    <textarea name="justificacion" rows="4" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-upta-500 focus:ring-upta-500" required>{{ old('justificacion') }}</textarea>
+                    @error('justificacion') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
                 </div>
 
                 <div class="flex justify-end">
                     <button type="submit" class="bg-upta-600 text-white px-6 py-2 rounded-md font-semibold hover:bg-upta-700 transition shadow-sm">
-                        {{ __('Create Project') }}
+                        {{ 'Crear Proyecto' }}
                     </button>
                 </div>
             </form>

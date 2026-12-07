@@ -9,33 +9,35 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
-    'title', 'code', 'investigation_line_id', 'justification', 'status_id', 
-    'section_id', 'section_teacher_id',
-    'allow_late_submission',
-    'tutor_id', 'tutor_request_status_id',
-    'written_score', 'technical_score', 'tutor_evaluation_status_id'
+    'titulo', 'codigo', 'linea_investigacion_id', 'justificacion', 'estado_id', 
+    'seccion_id', 'docente_seccion_id',
+    'permitir_envio_tardio',
+    'tutor_id', 'estado_solicitud_tutor_id',
+    'nota_escrita', 'nota_tecnica', 'estado_evaluacion_tutor_id'
 ])]
 class Project extends Model
 {
+    protected $table = 'proyectos';
+
     use HasFactory;
 
     protected $casts = [
-        'allow_late_submission' => 'boolean',
-        'written_score' => 'float',
-        'technical_score' => 'float',
+        'permitir_envio_tardio' => 'boolean',
+        'nota_escrita' => 'float',
+        'nota_tecnica' => 'float',
     ];
 
     public function status(): BelongsTo { 
-        return $this->belongsTo(Status::class); 
+        return $this->belongsTo(Status::class, 'estado_id'); 
     }
 
     public function lateSubmissionRequests()
     {
-        return $this->hasMany(LateSubmissionRequest::class);
+        return $this->hasMany(LateSubmissionRequest::class, 'proyecto_id');
     }
 
     public function section(): BelongsTo { 
-        return $this->belongsTo(Section::class); 
+        return $this->belongsTo(Section::class, 'seccion_id'); 
     }
 
     public function tutor(): BelongsTo { 
@@ -43,46 +45,46 @@ class Project extends Model
     }
     
     public function documents(): HasMany { 
-        return $this->hasMany(ProjectDocument::class); 
+        return $this->hasMany(ProjectDocument::class, 'proyecto_id'); 
     }
 
     public function evaluationScores()
     {
-        return $this->hasMany(ProjectEvaluationScore::class);
+        return $this->hasMany(ProjectEvaluationScore::class, 'proyecto_id');
     }
 
     public function tutorEvaluationStatus() {
-        return $this->belongsTo(Status::class, 'tutor_evaluation_status_id');
+        return $this->belongsTo(Status::class, 'estado_evaluacion_tutor_id');
     }
 
     public function evaluations(): HasMany { 
-        return $this->hasMany(ProjectEvaluation::class); 
+        return $this->hasMany(ProjectEvaluation::class, 'proyecto_id'); 
     }
 
     public function students(): HasMany { 
-        return $this->hasMany(ProjectStudent::class); 
+        return $this->hasMany(ProjectStudent::class, 'proyecto_id'); 
     }
 
     public function investigationLine(): BelongsTo { 
-        return $this->belongsTo(InvestigationLine::class); 
+        return $this->belongsTo(InvestigationLine::class, 'linea_investigacion_id'); 
     }
 
     public function tutorRequestStatus(): BelongsTo { 
-        return $this->belongsTo(TutorRequestStatus::class); 
+        return $this->belongsTo(TutorRequestStatus::class, 'estado_solicitud_tutor_id'); 
     }
     
     public function advisor(): BelongsTo
     {
-        return $this->belongsTo(SectionTeacher::class, 'section_teacher_id');
+        return $this->belongsTo(SectionTeacher::class, 'docente_seccion_id');
     }
 
     public function tutorLogs()
     {
-        return $this->hasMany(TutorLog::class);
+        return $this->hasMany(TutorLog::class, 'proyecto_id');
     }
 
     public function invitations()
     {
-        return $this->hasMany(ProjectInvitation::class);
+        return $this->hasMany(ProjectInvitation::class, 'proyecto_id');
     }
 }

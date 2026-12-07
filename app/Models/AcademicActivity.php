@@ -5,13 +5,15 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 
-#[Fillable(['academic_term_id', 'name', 'type', 'start_date', 'end_date'])]
+#[Fillable(['trimestre_academico_id', 'nombre', 'tipo', 'fecha_inicio', 'fecha_fin'])]
 class AcademicActivity extends Model
 {
-    protected $casts = ['start_date' => 'date', 'end_date' => 'date'];
+    protected $table = 'actividades_academicas';
+
+    protected $casts = ['fecha_inicio' => 'date', 'fecha_fin' => 'date'];
 
     public function term() { 
-        return $this->belongsTo(AcademicTerm::class); 
+        return $this->belongsTo(AcademicTerm::class, 'trimestre_academico_id'); 
     }
 
     // Helper para validar si una actividad está abierta.
@@ -20,10 +22,10 @@ class AcademicActivity extends Model
     public static function isOpen($type)
     {
         $activity = self::query()
-            ->where('type', $type)
-            ->whereDate('start_date', '<=', now()->toDateString())
-            ->whereDate('end_date', '>=', now()->toDateString())
-            ->latest('start_date')
+            ->where('tipo', $type)
+            ->whereDate('fecha_inicio', '<=', now()->toDateString())
+            ->whereDate('fecha_fin', '>=', now()->toDateString())
+            ->latest('fecha_inicio')
             ->first();
 
         if (! $activity) {
@@ -31,8 +33,8 @@ class AcademicActivity extends Model
         }
 
         return now()->betweenIncluded(
-            $activity->start_date->copy()->startOfDay(),
-            $activity->end_date->copy()->endOfDay()
+            $activity->fecha_inicio->copy()->startOfDay(),
+            $activity->fecha_fin->copy()->endOfDay()
         );
     }
 }

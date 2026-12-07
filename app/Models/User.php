@@ -13,10 +13,12 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Spatie\Permission\Traits\HasRoles;
 
-#[Fillable(['name', 'email', 'password','credential', 'phone', 'specialty', 'availability', 'jury_available', 'status_id', 'max_tutored_projects', 'security_question', 'security_answer'])]
-#[Hidden(['password', 'remember_token', 'security_answer'])]
+#[Fillable(['nombre', 'email', 'password','cedula', 'telefono', 'especialidad', 'disponibilidad', 'disponible_jurado', 'estado_id', 'maximo_proyectos_tutorados', 'pregunta_seguridad', 'respuesta_seguridad'])]
+#[Hidden(['password', 'remember_token', 'respuesta_seguridad'])]
 class User extends Authenticatable
 {
+    protected $table = 'usuarios';
+
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable, HasRoles;
 
@@ -25,12 +27,12 @@ class User extends Authenticatable
      * otro estado explícitamente (docentes, importaciones, etc.).
      */
     protected $attributes = [
-        'status_id' => 1,
+        'estado_id' => 1,
     ];
 
     public function isActive(): bool
     {
-        return $this->status_id === \App\Enums\UserStatus::ACTIVE->value;
+        return $this->estado_id === \App\Enums\UserStatus::ACTIVE->value;
     }
 
     /**
@@ -43,14 +45,14 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
-            'security_answer' => 'hashed',
-            'jury_available' => 'boolean',
+            'respuesta_seguridad' => 'hashed',
+            'disponible_jurado' => 'boolean',
         ];
     }
 
     public function status()
     {
-        return $this->belongsTo(Status::class);
+        return $this->belongsTo(Status::class, 'estado_id');
     }
 
     /**
@@ -58,7 +60,7 @@ class User extends Authenticatable
      */
     public function enrollments(): HasMany
     {
-        return $this->hasMany(Enrollment::class);
+        return $this->hasMany(Enrollment::class, 'usuario_id');
     }
 
     /**
@@ -66,8 +68,8 @@ class User extends Authenticatable
      */
     public function taughtSections(): BelongsToMany
     {
-        return $this->belongsToMany(Section::class, 'section_teacher')
-            ->withPivot('is_active')
+        return $this->belongsToMany(Section::class, 'docentes_seccion', 'usuario_id', 'seccion_id')
+            ->withPivot('activo')
             ->withTimestamps();
     }
 
@@ -80,21 +82,21 @@ class User extends Authenticatable
     // Evaluaciones asignadas a este docente
     public function assignedEvaluations()
     {
-        return $this->hasMany(ProjectEvaluation::class, 'user_id');
+        return $this->hasMany(ProjectEvaluation::class, 'usuario_id');
     }
 
     // Documentos subidos por este usuario
     public function uploadedDocuments()
     {
-        return $this->hasMany(ProjectDocument::class, 'user_id');
+        return $this->hasMany(ProjectDocument::class, 'usuario_id');
     }
 
     public function availableTutorSlots()
     {
         $currentLoad = $this->tutoredProjects()
-            ->where('tutor_request_status_id', \App\Enums\TutorRequestStatus::ACCEPTED->value)
+            ->where('estado_solicitud_tutor_id', \App\Enums\TutorRequestStatus::ACCEPTED->value)
             ->count();
             
-        return $this->max_tutored_projects - $currentLoad;
+        return $this->maximo_proyectos_tutorados - $currentLoad;
     }
 }

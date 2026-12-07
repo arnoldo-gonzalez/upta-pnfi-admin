@@ -1,12 +1,13 @@
 @props([
     'action', 
-    'title' => 'Are you sure?', 
+    'titulo' => null,
+    'title' => null, 
     'message' => 'This action cannot be undone.'
 ])
 
 <div x-data="{ confirming: false }" class="inline-block">
     <!-- Botón que abre el modal (Icono de basura) -->
-    <button type="button" @click="confirming = true" class="text-red-500 hover:text-red-700 transition-colors cursor-pointer" title="{{ __('Delete') }}">
+    <button type="button" @click="confirming = true" class="text-red-500 hover:text-red-700 transition-colors cursor-pointer" title="{{ 'Eliminar' }}">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
     </button>
 
@@ -41,11 +42,11 @@
                         <!-- Contenedor del texto CORREGIDO -->
                         <div class="mt-3 text-center sm:ml-4 sm:mt-0 sm:text-left flex-1 min-w-0 w-full">
                             <h3 class="text-lg font-semibold leading-6 text-gray-900" id="modal-title">
-                                {{ __($title) }}
+                                {{ $titulo ?? $title ?? '¿Estás seguro?' }}
                             </h3>
                             <div class="mt-2">
                                 <p class="text-sm text-gray-500 break-words whitespace-normal">
-                                    {{ __($message) }}
+                                    {{ $message }}
                                 </p>
                             </div>
                         </div>
@@ -58,12 +59,12 @@
                         @csrf
                         @method('DELETE')
                         <button type="submit" class="inline-flex w-full justify-center rounded-md bg-red-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-red-500 sm:ml-3 sm:w-auto transition-colors">
-                            {{ __('Delete') }}
+                            {{ 'Eliminar' }}
                         </button>
                     </form>
                     
                     <button type="button" @click="confirming = false" class="mt-3 inline-flex w-full justify-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:mt-0 sm:w-auto transition-colors">
-                        {{ __('Cancel') }}
+                        {{ 'Cancelar' }}
                     </button>
                 </div>
             </div>

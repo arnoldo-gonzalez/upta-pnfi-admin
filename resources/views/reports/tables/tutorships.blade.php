@@ -1,20 +1,20 @@
 <table>
     <thead>
         <tr>
-            <th>{{ __('Project') }}</th>
-            <th>{{ __('Section') }}</th>
-            <th>{{ __('Tutor Assigned') }}</th>
+            <th>{{ 'Proyecto' }}</th>
+            <th>{{ 'Sección' }}</th>
+            <th>{{ 'Tutor Asignado' }}</th>
         </tr>
     </thead>
     <tbody>
         @foreach($data as $project)
             <tr>
                 <td>
-                    <strong>{{ $project->title }}</strong><br>
-                    <span style="font-size: 10px; color: #666;">{{ $project->code ?? 'N/A' }}</span>
+                    <strong>{{ $project->titulo }}</strong><br>
+                    <span style="font-size: 10px; color: #666;">{{ $project->codigo ?? 'N/A' }}</span>
                 </td>
-                <td>{{ $project->section->name }} - {{ $project->section->trayecto->name }}<br>({{ $project->section->period }})</td>
-                <td>{{ $project->tutor->name ?? 'N/A' }}</td>
+                <td>{{ $project->section->nombre }} - {{ $project->section->trayecto->nombre }}<br>({{ $project->section->periodo }})</td>
+                <td>{{ $project->tutor->nombre ?? 'N/A' }}</td>
             </tr>
         @endforeach
     </tbody>

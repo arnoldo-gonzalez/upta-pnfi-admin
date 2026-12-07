@@ -6,33 +6,35 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-#[Fillable(['project_id', 'user_id', 'meeting_date', 'description', 'file_path', 'status_id', 'teacher_observations', 'reviewed_by', 'reviewed_at'])]
+#[Fillable(['proyecto_id', 'usuario_id', 'fecha_reunion', 'descripcion', 'ruta_archivo', 'estado_id', 'observaciones_docente', 'revisado_por', 'revisado_en'])]
 class TutorLog extends Model
 {
+    protected $table = 'bitacoras_tutorias';
+
     use HasFactory;
 
     protected $casts = [
-        'meeting_date' => 'date',
-        'reviewed_at' => 'datetime',
+        'fecha_reunion' => 'date',
+        'revisado_en' => 'datetime',
     ];
 
     public function status()
     {
-        return $this->belongsTo(Status::class);
+        return $this->belongsTo(Status::class, 'estado_id');
     }
 
     public function project()
     {
-        return $this->belongsTo(Project::class);
+        return $this->belongsTo(Project::class, 'proyecto_id');
     }
 
     public function student()
     {
-        return $this->belongsTo(User::class, 'user_id');
+        return $this->belongsTo(User::class, 'usuario_id');
     }
 
     public function reviewer()
     {
-        return $this->belongsTo(User::class, 'reviewed_by');
+        return $this->belongsTo(User::class, 'revisado_por');
     }
 }

@@ -7,17 +7,19 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['name', 'thematic_axis_id'])]
+#[Fillable(['nombre', 'eje_tematico_id'])]
 class InvestigationLine extends Model
 {
+    protected $table = 'lineas_investigacion';
+
     use HasFactory;
 
     public function projects(): HasMany
     {
-        return $this->hasMany(Project::class);
+        return $this->hasMany(Project::class, 'linea_investigacion_id');
     }
 
     public function thematicAxis() { 
-        return $this->belongsTo(ThematicAxis::class); 
+        return $this->belongsTo(ThematicAxis::class, 'eje_tematico_id'); 
     }
 }

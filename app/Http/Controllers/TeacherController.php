@@ -19,7 +19,7 @@ class TeacherController extends Controller
 {
     public function index()
     {
-        $teachers = User::role('docente')->orderBy('name')->paginate(10);
+        $teachers = User::role('docente')->orderBy('nombre')->paginate(10);
         return view('teachers.index', compact('teachers'));
     }
 
@@ -40,28 +40,28 @@ class TeacherController extends Controller
         $this->ensureIsTeacher($teacher);
 
         $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users')->ignore($teacher->id)],
-            'credential' => ['required', 'numeric', 'digits_between:6,9', Rule::unique('users')->ignore($teacher->id)],
-            'phone' => ['required', 'numeric', 'digits_between:10,11'],
-            'specialty' => ['nullable', 'string', 'max:255'],
-            'availability' => ['nullable', 'string', 'max:255'],
-            'jury_available' => ['sometimes', 'boolean'],
-            'max_tutored_projects' => ['required', 'integer', 'min:1'],
-            'status_id' => ['required', Rule::in([UserStatus::ACTIVE->value, UserStatus::REJECTED->value])],
+            'nombre' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'string', 'email', 'max:255', Rule::unique('usuarios')->ignore($teacher->id)],
+            'cedula' => ['required', 'numeric', 'digits_between:6,9', Rule::unique('usuarios')->ignore($teacher->id)],
+            'telefono' => ['required', 'numeric', 'digits_between:10,11'],
+            'especialidad' => ['nullable', 'string', 'max:255'],
+            'disponibilidad' => ['nullable', 'string', 'max:255'],
+            'disponible_jurado' => ['sometimes', 'boolean'],
+            'maximo_proyectos_tutorados' => ['required', 'integer', 'min:1'],
+            'estado_id' => ['required', Rule::in([UserStatus::ACTIVE->value, UserStatus::REJECTED->value])],
             'password' => ['nullable', 'string', Password::defaults()],
         ]);
 
         $teacher->update([
-            'name' => $request->name,
+            'nombre' => $request->nombre,
             'email' => $request->email,
-            'credential' => $request->credential,
-            'max_tutored_projects' => $request->max_tutored_projects,
-            'phone' => $request->phone,
-            'specialty' => $request->specialty,
-            'availability' => $request->availability,
-            'jury_available' => $request->boolean('jury_available'),
-            'status_id' => $request->status_id,
+            'cedula' => $request->cedula,
+            'maximo_proyectos_tutorados' => $request->maximo_proyectos_tutorados,
+            'telefono' => $request->telefono,
+            'especialidad' => $request->especialidad,
+            'disponibilidad' => $request->disponibilidad,
+            'disponible_jurado' => $request->boolean('disponible_jurado'),
+            'estado_id' => $request->estado_id,
         ]);
 
         // Si el coordinador escribió una nueva contraseña, la actualizamos
@@ -71,7 +71,7 @@ class TeacherController extends Controller
             ]);
         }
 
-        AuditLog::record('update_teacher', 'Editó la cuenta del docente: ' . $teacher->name);
+        AuditLog::record('update_teacher', 'Editó la cuenta del docente: ' . $teacher->nombre);
 
         return redirect()->route('teachers.index')
                          ->with('success', __('Teacher updated successfully.'));
@@ -87,21 +87,21 @@ class TeacherController extends Controller
 
         // No borrar docentes con historial académico: la cascada eliminaría
         // evaluaciones y documentos. Se recomienda desactivar la cuenta.
-        $hasHistory = ProjectEvaluation::where('user_id', $teacher->id)->exists()
-            || ProjectDocument::where('user_id', $teacher->id)->exists()
+        $hasHistory = ProjectEvaluation::where('usuario_id', $teacher->id)->exists()
+            || ProjectDocument::where('usuario_id', $teacher->id)->exists()
             || Project::where('tutor_id', $teacher->id)->exists();
 
         if ($hasHistory) {
             return back()->with('error', __('This teacher has academic history. Deactivate the account instead of deleting it.'));
         }
 
-        $teacherName = $teacher->name;
+        $teacherName = $teacher->nombre;
 
         DB::transaction(function () use ($teacher) {
             // No dejar proyectos con estado "aceptado" apuntando a un tutor borrado.
             Project::where('tutor_id', $teacher->id)->update([
                 'tutor_id' => null,
-                'tutor_request_status_id' => TutorRequestStatus::REJECTED->value,
+                'estado_solicitud_tutor_id' => TutorRequestStatus::REJECTED->value,
             ]);
 
             $teacher->delete();
@@ -121,34 +121,34 @@ class TeacherController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'name' => ['required', 'string', 'max:255'],
+            'nombre' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
-            'credential' => ['required', 'numeric', 'digits_between:6,9', 'unique:users,credential'],
-            'phone' => ['required', 'numeric', 'digits_between:10,11'],
-            'specialty' => ['nullable', 'string', 'max:255'],
-            'availability' => ['nullable', 'string', 'max:255'],
-            'jury_available' => ['sometimes', 'boolean'],
-            'max_tutored_projects' => ['required', 'integer', 'min:1'],
+            'cedula' => ['required', 'numeric', 'digits_between:6,9', 'unique:users,cedula'],
+            'telefono' => ['required', 'numeric', 'digits_between:10,11'],
+            'especialidad' => ['nullable', 'string', 'max:255'],
+            'disponibilidad' => ['nullable', 'string', 'max:255'],
+            'disponible_jurado' => ['sometimes', 'boolean'],
+            'maximo_proyectos_tutorados' => ['required', 'integer', 'min:1'],
             'password' => ['required', 'string', Password::defaults()],
         ]);
 
         $teacher = User::create([
-            'name' => $request->name,
+            'nombre' => $request->nombre,
             'email' => $request->email,
-            'credential' => $request->credential,
-            'phone' => $request->phone,
-            'specialty' => $request->specialty,
-            'availability' => $request->availability,
-            'jury_available' => $request->boolean('jury_available', true),
+            'cedula' => $request->cedula,
+            'telefono' => $request->telefono,
+            'especialidad' => $request->especialidad,
+            'disponibilidad' => $request->disponibilidad,
+            'disponible_jurado' => $request->boolean('disponible_jurado', true),
             'password' => Hash::make($request->password),
-            'max_tutored_projects' => $request->max_tutored_projects,
-            'status_id' => UserStatus::ACTIVE->value,
+            'maximo_proyectos_tutorados' => $request->maximo_proyectos_tutorados,
+            'estado_id' => UserStatus::ACTIVE->value,
         ]);
 
         // 2. Le asignamos el rol de sistema de Spatie
         $teacher->assignRole('docente');
 
-        AuditLog::record('create_teacher', 'Creó la cuenta del docente: ' . $teacher->name);
+        AuditLog::record('create_teacher', 'Creó la cuenta del docente: ' . $teacher->nombre);
 
         return redirect()->route('teachers.index')
                          ->with('success', __('Teacher created successfully.'));

@@ -6,19 +6,21 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 
 #[Fillable([
-    'project_id', 'user_id', 'reason', 'status_id', 'approved_by', 'approved_at'
+    'proyecto_id', 'usuario_id', 'motivo', 'estado_id', 'aprobado_por', 'aprobado_en'
 ])]
 class LateSubmissionRequest extends Model
 {
+    protected $table = 'solicitudes_prorroga';
+
 
     protected $casts = [
-        'approved_at' => 'datetime',
+        'aprobado_en' => 'datetime',
     ];
 
     // Relación con el estado
     public function status()
     {
-        return $this->belongsTo(Status::class);
+        return $this->belongsTo(Status::class, 'estado_id');
     }
 
     /**
@@ -26,7 +28,7 @@ class LateSubmissionRequest extends Model
      */
     public function project()
     {
-        return $this->belongsTo(Project::class);
+        return $this->belongsTo(Project::class, 'proyecto_id');
     }
 
     /**
@@ -34,6 +36,6 @@ class LateSubmissionRequest extends Model
      */
     public function user()
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class, 'usuario_id');
     }
 }

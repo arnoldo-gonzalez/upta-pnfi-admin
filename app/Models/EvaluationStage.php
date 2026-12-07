@@ -7,13 +7,15 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['name'])]
+#[Fillable(['nombre'])]
 class EvaluationStage extends Model
 {
+    protected $table = 'etapas_evaluacion';
+
     use HasFactory;
 
     public function evaluations(): HasMany
     {
-        return $this->hasMany(ProjectEvaluation::class, 'stage_id');
+        return $this->hasMany(ProjectEvaluation::class, 'etapa_id');
     }
 }

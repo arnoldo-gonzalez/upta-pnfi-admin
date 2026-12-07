@@ -3,33 +3,33 @@
 <table>
     <thead>
         <tr>
-            <th>{{ __('ID Number') }}</th>
-            <th>{{ __('Teacher') }}</th>
-            <th>{{ __('Contact') }}</th>
-            <th>{{ __('Status') }}</th>
+            <th>{{ 'Cédula' }}</th>
+            <th>{{ 'Docente' }}</th>
+            <th>{{ 'Contacto' }}</th>
+            <th>{{ 'Estado' }}</th>
         </tr>
     </thead>
     <tbody>
         @foreach($data as $teacher)
             <tr>
-                <td>{{ $teacher->credential }}</td>
+                <td>{{ $teacher->cedula }}</td>
                 <td>
-                    <strong>{{ $teacher->name }}</strong><br>
+                    <strong>{{ $teacher->nombre }}</strong><br>
                     <span style="font-size: 10px; color: #666;">{{ $teacher->email }}</span>
                 </td>
-                <td>{{ $teacher->phone }}</td>
+                <td>{{ $teacher->telefono }}</td>
                 <td class="px-6 py-4 whitespace-nowrap text-center">
-                    @if($teacher->status_id === UserStatus::PENDING->value)
+                    @if($teacher->estado_id === UserStatus::PENDING->value)
                         <span class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800">
-                            {{ __('Pending') }}
+                            {{ 'Pendiente' }}
                         </span>
-                    @elseif($teacher->status_id === UserStatus::ACTIVE->value)
+                    @elseif($teacher->estado_id === UserStatus::ACTIVE->value)
                         <span class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
-                            {{ __('Active') }}
+                            {{ 'Activo' }}
                         </span>
                     @else
                         <span class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">
-                            {{ __('Rejected') }}
+                            {{ 'Rechazado' }}
                         </span>
                     @endif
                 </td>

@@ -27,9 +27,9 @@ class EvaluatorAssigned extends Notification
     public function toArray(object $notifiable): array
     {
         return [
-            'project_id' => $this->project->id,
-            'title' => 'Nueva Evaluación Asignada',
-            'message' => 'Has sido asignado como evaluador del proyecto: ' . $this->project->title,
+            'proyecto_id' => $this->project->id,
+            'titulo' => 'Nueva Evaluación Asignada',
+            'message' => 'Has sido asignado como evaluador del proyecto: ' . $this->project->titulo,
             'url' => route('evaluations.teacher.index'), // Link para que el docente vaya directo
         ];
     }

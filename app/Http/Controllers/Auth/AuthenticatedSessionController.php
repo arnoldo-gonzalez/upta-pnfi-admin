@@ -38,7 +38,7 @@ class AuthenticatedSessionController extends Controller
     public function destroy(Request $request): RedirectResponse
     {
         if (auth()->check()) {
-            AuditLog::record('logout', 'El usuario ' . auth()->user()->name . ' cerró sesión.');
+            AuditLog::record('logout', 'El usuario ' . auth()->user()->nombre . ' cerró sesión.');
         }
 
         Auth::guard('web')->logout();

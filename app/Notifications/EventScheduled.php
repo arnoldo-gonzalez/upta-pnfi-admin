@@ -21,11 +21,11 @@ class EventScheduled extends Notification
 
     public function toArray(object $notifiable): array
     {
-        $date = $this->event->start_date?->format('d/m/Y h:i A');
+        $date = $this->event->fecha_inicio?->format('d/m/Y h:i A');
 
         return [
-            'title' => 'Nuevo evento académico',
-            'message' => $this->event->title . ($date ? ' — ' . $date : ''),
+            'titulo' => 'Nuevo evento académico',
+            'message' => $this->event->titulo . ($date ? ' (' . $date . ')' : ''),
             'url' => route('cartelera.index'),
         ];
     }

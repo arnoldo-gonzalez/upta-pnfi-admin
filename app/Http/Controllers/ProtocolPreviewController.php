@@ -41,7 +41,7 @@ class ProtocolPreviewController extends Controller
 
         $isStudentMember = $project->students()
             ->whereHas('enrollment', function ($query) use ($user) {
-                $query->where('user_id', $user->id);
+                $query->where('usuario_id', $user->id);
             })
             ->exists();
 
@@ -100,7 +100,7 @@ class ProtocolPreviewController extends Controller
 
         $isStudentMember = $project->students()
             ->whereHas('enrollment', function ($query) use ($user) {
-                $query->where('user_id', $user->id);
+                $query->where('usuario_id', $user->id);
             })
             ->exists();
 
@@ -136,7 +136,7 @@ class ProtocolPreviewController extends Controller
     {
         $document = $project->documents()
             ->whereHas('type', function ($query) {
-                $query->where('name', 'Protocolo');
+                $query->where('nombre', 'Protocolo');
             })
             ->latest()
             ->first();
@@ -145,20 +145,20 @@ class ProtocolPreviewController extends Controller
             return [];
         }
 
-        $answers = $document->answers()->pluck('value', 'placeholder_key')->all();
+        $answers = $document->answers()->pluck('valor', 'clave_marcador')->all();
 
         $values = [];
-        foreach ($template->schema_json ?? [] as $campo) {
+        foreach ($template->esquema_json ?? [] as $campo) {
             $key = $campo['key'];
             $values[$key] = $answers[$key] ?? null;
         }
 
         // Si hay correcciones por campo (ancladas a la evaluación del docente), sobreescribimos los valores
-        $corrections = \App\Models\ProjectProtocolFieldCorrection::whereHas('projectEvaluation', function ($q) use ($document) {
-            $q->where('project_document_id', $document->id);
-        })->orderBy('id')->pluck('correction', 'placeholder_key')->all();
-        foreach ($corrections as $key => $correction) {
-            $values[$key] = $correction;
+        $correccions = \App\Models\ProjectProtocolFieldCorrection::whereHas('projectEvaluation', function ($q) use ($document) {
+            $q->where('documento_proyecto_id', $document->id);
+        })->orderBy('id')->pluck('correccion', 'clave_marcador')->all();
+        foreach ($correccions as $key => $correccion) {
+            $values[$key] = $correccion;
         }
 
         return $values;

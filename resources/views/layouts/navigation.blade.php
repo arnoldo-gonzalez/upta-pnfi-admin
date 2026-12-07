@@ -8,7 +8,7 @@
         <div class="flex items-center justify-between h-16 px-4 bg-upta-900 border-b border-upta-700">
             <a href="{{ route('dashboard') }}" class="flex items-center space-x-2">
                 <x-application-logo class="block h-8 w-auto fill-current text-white" />
-                <span class="font-bold text-sm tracking-wider uppercase">{{ __('UPTA PNFI') }}</span>
+                <span class="font-bold text-sm tracking-wider uppercase">{{ 'UPTA PNFI' }}</span>
             </a>
             <!-- Boton de cierre (solo en mobile) -->
             <button @click="sidebarOpen = false" class="md:hidden text-white hover:text-gray-300">
@@ -22,37 +22,37 @@
             <!-- 1. Dashboard -->
             <a href="{{ route('dashboard') }}" class="group flex items-center px-3 py-2 text-sm font-medium rounded-md {{ request()->routeIs('dashboard') ? 'bg-upta-700 text-white' : 'text-upta-100 hover:bg-upta-800 hover:text-white' }}">
                 <svg class="mr-3 h-5 w-5 text-upta-300 group-hover:text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
-                {{ __('Dashboard') }}
+                {{ 'Panel Principal' }}
             </a>
 
             <a href="{{ route('cartelera.index') }}" class="group flex items-center px-3 py-2 text-sm font-medium rounded-md {{ request()->routeIs('cartelera.*') ? 'bg-upta-700 text-white' : 'text-upta-100 hover:bg-upta-800 hover:text-white' }}">
                 <svg class="mr-3 h-5 w-5 text-upta-300 group-hover:text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
-                {{ __('Cartelera') }}
+                {{ 'Cartelera' }}
             </a>
 
             @role('admin')
                 <a href="{{ route('admin.users.index') }}" class="group flex items-center px-3 py-2 text-sm font-medium rounded-md {{ request()->routeIs('admin.users.*') ? 'bg-upta-700 text-white' : 'text-upta-100 hover:bg-upta-800 hover:text-white' }}">
                     <svg class="mr-3 h-5 w-5 text-upta-300 group-hover:text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
-                    {{ __('Usuarios') }}
+                    {{ 'Usuarios' }}
                 </a>
                 <a href="{{ route('admin.backups.index') }}" class="group flex items-center px-3 py-2 text-sm font-medium rounded-md {{ request()->routeIs('admin.backups.*') ? 'bg-upta-700 text-white' : 'text-upta-100 hover:bg-upta-800 hover:text-white' }}">
                     <svg class="mr-3 h-5 w-5 text-upta-300 group-hover:text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2 1.5 3 4 3h8c2.5 0 4-1 4-3V7c0-2-1.5-3-4-3H8C5.5 4 4 5 4 7zm0 0h16M8 11h8M8 15h5"></path></svg>
-                    {{ __('Respaldos') }}
+                    {{ 'Respaldos' }}
                 </a>
                 <a href="{{ route('audit.index') }}" class="group flex items-center px-3 py-2 text-sm font-medium rounded-md {{ request()->routeIs('audit.*') ? 'bg-upta-700 text-white' : 'text-upta-100 hover:bg-upta-800 hover:text-white' }}">
                     <svg class="mr-3 h-5 w-5 text-upta-300 group-hover:text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
-                    {{ __('Audit Logs') }}
+                    {{ 'Registros de Auditoría' }}
                 </a>
             @endrole
 
             @role('estudiante')
             <a href="{{ route('projects.index') }}" class="group flex items-center px-3 py-2 text-sm font-medium rounded-md {{ request()->routeIs('projects.*') ? 'bg-upta-700 text-white' : 'text-upta-100 hover:bg-upta-800 hover:text-white' }}">
                 <svg class="mr-3 h-5 w-5 text-upta-300 group-hover:text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
-                {{ __('My Project') }}
+                {{ 'Mi Proyecto' }}
             </a>
             <a href="{{ route('tutors.student.index') }}" class="group flex items-center px-3 py-2 text-sm font-medium rounded-md {{ request()->routeIs('tutors.student.*') ? 'bg-upta-700 text-white' : 'text-upta-100 hover:bg-upta-800 hover:text-white' }}">
                 <svg class="mr-3 h-5 w-5 text-upta-300 group-hover:text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
-                {{ __('My Tutor') }}
+                {{ 'Mi Tutor' }}
             </a>
             @endrole
 
@@ -62,7 +62,7 @@
                 <button @click="expanded = !expanded" class="w-full group flex items-center justify-between px-3 py-2 text-sm font-medium text-upta-100 rounded-md hover:bg-upta-800 hover:text-white focus:outline-none">
                     <div class="flex items-center">
                         <svg class="mr-3 h-5 w-5 text-upta-300 group-hover:text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
-                        {{ __('Academic Management') }}
+                        {{ 'Gestión Académica' }}
                     </div>
                     <!-- Arrow Icon -->
                     <svg :class="{'rotate-180': expanded, 'rotate-0': !expanded}" class="h-4 w-4 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
@@ -70,29 +70,29 @@
                 <!-- Submenu -->
                 <div x-show="expanded" x-transition class="mt-1 space-y-1 pl-10 pr-2">
                     <a href="{{ route('coordinator.protocols') }}" class="block px-3 py-2 text-sm font-medium rounded-md {{ request()->routeIs('coordinator.protocols') ? 'bg-upta-600 text-white shadow-sm' : 'text-upta-200 hover:bg-upta-800 hover:text-white' }}">
-                        {{ __('Protocols') }}
+                        {{ 'Protocolos' }}
                     </a>
 
                     <a href="{{ route('calendar.index') }}" class="block px-3 py-2 text-sm font-medium rounded-md {{ request()->routeIs('calendar.*') ? 'bg-upta-600 text-white shadow-sm' : 'text-upta-200 hover:bg-upta-800 hover:text-white' }}">
-                        {{ __('Academic Calendar') }}
+                        {{ 'Calendario Académico' }}
                     </a>
 
                     <a href="{{ route('late-requests.index') }}" class="block px-3 py-2 text-sm font-medium rounded-md {{ request()->routeIs('late-requests.*') ? 'bg-upta-600 text-white shadow-sm' : 'text-upta-200 hover:bg-upta-800 hover:text-white' }}">
-                        {{ __('Late Requests') }}
+                        {{ 'Solicitudes Extemporáneas' }}
                     </a>
                     
                     <a href="#" class="block px-3 py-2 text-sm font-medium text-upta-200 rounded-md hover:bg-upta-800 hover:text-white opacity-50 cursor-not-allowed">
-                        {{ __('Registrations') }}
+                        {{ 'Inscripciones' }}
                     </a>
                     <a href="{{ route('coordinator.tutorships') }}" class="block px-3 py-2 text-sm font-medium rounded-md {{ request()->routeIs('coordinator.tutorships') ? 'bg-upta-600 text-white shadow-sm' : 'text-upta-200 hover:bg-upta-800 hover:text-white' }}">
-                        {{ __('Tutorships') }}
+                        {{ 'Tutorías' }}
                     </a>
                     <a href="{{ route('evaluations.coordinator.index') }}" class="block px-3 py-2 text-sm font-medium rounded-md {{ request()->routeIs('evaluations.coordinator.*') ? 'bg-upta-600 text-white shadow-sm' : 'text-upta-200 hover:bg-upta-800 hover:text-white' }}">
-                        {{ __('Evaluations') }}
+                        {{ 'Evaluaciones' }}
                     </a>
 
                     <a href="{{ route('events.index') }}" class="block px-3 py-2 text-sm font-medium rounded-md {{ request()->routeIs('events.*') ? 'bg-upta-600 text-white shadow-sm' : 'text-upta-200 hover:bg-upta-800 hover:text-white' }}">
-                        {{ __('Academic Events') }}
+                        {{ 'Eventos Académicos' }}
                     </a>
                 </div>
             </div>
@@ -103,32 +103,32 @@
                 <button @click="expanded = !expanded" class="w-full group flex items-center justify-between px-3 py-2 text-sm font-medium rounded-md {{ request()->routeIs('evaluations.teacher.*') ? 'bg-upta-700 text-white' : 'text-upta-100 hover:bg-upta-800 hover:text-white' }} focus:outline-none">
                     <div class="flex items-center">
                         <svg class="mr-3 h-5 w-5 text-upta-300 group-hover:text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg>
-                        {{ __('Evaluations') }}
+                        {{ 'Evaluaciones' }}
                     </div>
                     <svg :class="{'rotate-180': expanded, 'rotate-0': !expanded}" class="h-4 w-4 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
                 </button>
 
                 <div x-show="expanded" x-transition class="mt-1 space-y-1 pl-10 pr-2">
                     <a href="{{ route('evaluations.teacher.index') }}" class="block px-3 py-2 text-sm font-medium rounded-md {{ request()->routeIs('evaluations.teacher.index') ? 'bg-upta-600 text-white shadow-sm' : 'text-upta-200 hover:bg-upta-800 hover:text-white' }}">
-                        {{ __('Pending') }}
+                        {{ 'Pendiente' }}
                     </a>
                     <a href="{{ route('evaluations.teacher.history') }}" class="block px-3 py-2 text-sm font-medium rounded-md {{ request()->routeIs('evaluations.teacher.history*') ? 'bg-upta-600 text-white shadow-sm' : 'text-upta-200 hover:bg-upta-800 hover:text-white' }}">
-                        {{ __('History') }}
+                        {{ 'Historial' }}
                     </a>
                 </div>
             </div>
             <a href="{{ route('tutors.index') }}" class="group flex items-center px-3 py-2 text-sm font-medium rounded-md {{ request()->routeIs('tutors.*') ? 'bg-upta-700 text-white' : 'text-upta-100 hover:bg-upta-800 hover:text-white' }}">
                 <svg class="mr-3 h-5 w-5 text-upta-300 group-hover:text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
-                {{ __('Tutoring Requests') }}
+                {{ 'Solicitudes de Tutoría' }}
             </a>
             <a href="{{ route('tutor-logs.teacher') }}" class="group flex items-center px-3 py-2 text-sm font-medium rounded-md {{ request()->routeIs('tutor-logs.teacher') ? 'bg-upta-700 text-white' : 'text-upta-100 hover:bg-upta-800 hover:text-white' }}">
                 <svg class="mr-3 h-5 w-5 text-upta-300 group-hover:text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg>
-                {{ __('Review Logbooks') }}
+                {{ 'Revisar Bitácoras' }}
             </a>
 
             <a href="{{ route('evaluations.coordinator.index') }}" class="group flex items-center px-3 py-2 text-sm font-medium rounded-md {{ request()->routeIs('evaluations.coordinator.*') ? 'bg-upta-700 text-white' : 'text-upta-100 hover:bg-upta-800 hover:text-white' }}">
                 <svg class="mr-3 h-5 w-5 text-upta-300 group-hover:text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
-                {{ __('Assign Evaluators') }}
+                {{ 'Asignar Evaluadores' }}
             </a>
             @endrole
 
@@ -138,7 +138,7 @@
                 <button @click="expanded = !expanded" class="w-full group flex items-center justify-between px-3 py-2 text-sm font-medium text-upta-100 rounded-md hover:bg-upta-800 hover:text-white focus:outline-none">
                     <div class="flex items-center">
                         <svg class="mr-3 h-5 w-5 text-upta-300 group-hover:text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
-                        {{ __('Users') }}
+                        {{ 'Usuarios' }}
                     </div>
                     <svg :class="{'rotate-180': expanded, 'rotate-0': !expanded}" class="h-4 w-4 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
                 </button>
@@ -146,12 +146,12 @@
                 <!-- Submenú -->
                 <div x-show="expanded" x-transition class="mt-1 space-y-1 pl-10 pr-2">
                     <a href="{{ route('students.index') }}" class="block px-3 py-2 text-sm font-medium rounded-md transition-colors {{ request()->routeIs('students.*') ? 'bg-upta-600 text-white shadow-sm' : 'text-upta-200 hover:bg-upta-800 hover:text-white' }}">
-                        {{ __('Students') }}
+                        {{ 'Estudiantes' }}
                     </a>
 
                     @role('admin|coordinador')
                     <a href="{{ route('teachers.index') }}" class="block px-3 py-2 text-sm font-medium rounded-md transition-colors {{ request()->routeIs('teachers.*') ? 'bg-upta-600 text-white shadow-sm' : 'text-upta-200 hover:bg-upta-800 hover:text-white' }}">
-                        {{ __('Teachers') }}
+                        {{ 'Docentes' }}
                     </a>
                     @endrole
 
@@ -167,7 +167,7 @@
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
                 </svg>
                 
-                {{ __('Sections') }}
+                {{ 'Secciones' }}
             </a>
             @endrole
         </nav>
@@ -202,14 +202,14 @@
 
                 <!-- Cabecera del menú -->
                 <div class="p-3 bg-gray-50 border-b flex justify-between items-center">
-                    <span class="font-bold text-xs text-gray-600 uppercase tracking-wider">{{ __('Notifications') }}</span>
+                    <span class="font-bold text-xs text-gray-600 uppercase tracking-wider">{{ 'Notificaciones' }}</span>
 
                     <!-- Botón para marcar todas como leídas -->
                     @if($unreadNotifications->count() > 0)
                         <form action="{{ route('notifications.markAllRead') }}" method="POST">
                             @csrf
                             <button type="submit" class="text-xs text-upta-600 hover:text-upta-800 hover:underline font-medium">
-                                {{ __('Mark all as read') }}
+                                {{ 'Marcar todas como leídas' }}
                             </button>
                         </form>
                     @endif
@@ -221,12 +221,12 @@
                         <form action="{{ route('notifications.read', $notification->id) }}" method="POST">
                             @csrf
                             <button type="submit" class="w-full text-left block p-4 border-b hover:bg-gray-50 transition-colors">
-                                <p class="text-sm font-bold text-gray-800">{{ $notification->data['title'] }}</p>
+                                <p class="text-sm font-bold text-gray-800">{{ $notification->data['titulo'] }}</p>
                                 <p class="text-xs text-gray-600 mt-1 line-clamp-2">{{ $notification->data['message'] }}</p>
                             </button>
                         </form>
                     @empty
-                        <p class="p-4 text-sm text-gray-500 text-center">{{ __('No new notifications') }}</p>
+                        <p class="p-4 text-sm text-gray-500 text-center">{{ 'No hay nuevas notificaciones' }}</p>
                     @endforelse
                 </div>
             </div>
@@ -237,12 +237,12 @@
             
             <button @click="profileOpen = !profileOpen" @click.away="profileOpen = false" class="w-full flex items-center text-left text-sm font-medium text-upta-100 hover:text-white focus:outline-none transition ease-in-out duration-150">
                 <div class="h-8 w-8 rounded-full bg-upta-600 flex items-center justify-center mr-3 text-white font-bold uppercase">
-                    {{ substr(Auth::user()->name, 0, 1) }}
+                    {{ substr(Auth::user()->nombre, 0, 1) }}
                 </div>
                 <div class="flex-1 truncate">
-                    <div class="font-semibold">{{ Auth::user()->name }}</div>
+                    <div class="font-semibold">{{ Auth::user()->nombre }}</div>
                     <div class="text-xs text-upta-300 capitalize">
-                        {{ __(Auth::user()->getRoleNames()->first() ?? 'User') }}
+                        {{ ['admin' => 'Administrador', 'coordinador' => 'Coordinador', 'docente' => 'Docente', 'estudiante' => 'Estudiante'][Auth::user()->getRoleNames()->first()] ?? 'Usuario' }}
                     </div>
                 </div>
                 <!-- Arrow Icon -->
@@ -262,7 +262,7 @@
                 style="display: none;">
                 
                 <a href="{{ route('profile.edit') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-upta-50 hover:text-upta-900 transition-colors">
-                    {{ __('My Profile') }}
+                    {{ 'Mi Perfil' }}
                 </a>
 
                 <form method="POST" action="{{ route('logout') }}">
@@ -270,7 +270,7 @@
                     <a href="{{ route('logout') }}" 
                        onclick="event.preventDefault(); this.closest('form').submit();" 
                        class="block px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors">
-                        {{ __('Log Out') }}
+                        {{ 'Cerrar Sesión' }}
                     </a>
                 </form>
             </div>

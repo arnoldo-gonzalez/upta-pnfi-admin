@@ -22,13 +22,13 @@ class ProjectDocumentPolicy
 
         // 2. ESTUDIANTES: Solo pueden ver los documentos de SU proyecto
         if ($user->hasRole('estudiante')) {
-            $enrollment = $user->enrollments()->where('is_active', true)->first();
+            $enrollment = $user->enrollments()->where('activo', true)->first();
             if (!$enrollment) {
                 return false;
             }
 
             // Verificamos si el estudiante pertenece al equipo de este proyecto
-            return $project->students()->where('enrollment_id', $enrollment->id)->exists();
+            return $project->students()->where('inscripcion_id', $enrollment->id)->exists();
         }
 
         // 3. DOCENTES: Pueden ver si son el Asesor, el Tutor o un Evaluador asignado
@@ -46,8 +46,8 @@ class ProjectDocumentPolicy
             }
 
             // C. ¿Es un evaluador asignado a este proyecto?
-            $isEvaluator = ProjectEvaluation::where('project_id', $project->id)
-                ->where('user_id', $user->id)
+            $isEvaluator = ProjectEvaluation::where('proyecto_id', $project->id)
+                ->where('usuario_id', $user->id)
                 ->exists();
 
             if ($isEvaluator) {

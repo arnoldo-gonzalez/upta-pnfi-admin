@@ -40,11 +40,11 @@ class ReportController extends Controller
 
         $teachers = User::role('docente')
             ->with('status')
-            ->orderBy('name')
+            ->orderBy('nombre')
             ->get();
 
         return view('reports.print', [
-            'title' => 'Teachers Report',
+            'titulo' => 'Teachers Report',
             'data' => $teachers,
             'view' => 'reports.tables.teachers'
         ]);
@@ -54,28 +54,28 @@ class ReportController extends Controller
     {
         $user = auth()->user();
         $query = Project::with(['section.trayecto', 'investigationLine', 'status', 'students.enrollment.student'])
-        ->where('status_id', '!=', UserStatus::DRAFT->value);
+        ->where('estado_id', '!=', UserStatus::DRAFT->value);
 
         if ($user->hasRole('estudiante')) {
-            $enrollment = $user->enrollments()->where('is_active', true)->first();
+            $enrollment = $user->enrollments()->where('activo', true)->first();
             
             if (!$enrollment) {
                 $query->where('id', 0);
             } else {
-                $projectIds = ProjectStudent::where('enrollment_id', $enrollment->id)->pluck('project_id');
+                $projectIds = ProjectStudent::where('inscripcion_id', $enrollment->id)->pluck('proyecto_id');
                 $query->whereIn('id', $projectIds);
             }
 
         } elseif ($user->hasRole('docente')) {
             $query->where(function($q) use ($user) {
                 $q->whereHas('evaluations', function($sub) use ($user) {
-                    $sub->where('user_id', $user->id);
+                    $sub->where('usuario_id', $user->id);
                 })->orWhere('tutor_id', $user->id);
             });
         }
 
         return view('reports.print', [
-            'title' => 'Protocols Report',
+            'titulo' => 'Protocols Report',
             'data' => $query->orderBy('updated_at', 'desc')->get(),
             'view' => 'reports.tables.protocols'
         ]);
@@ -86,14 +86,14 @@ class ReportController extends Controller
         $user = auth()->user();
         $query = Project::with(['section.trayecto', 'tutor'])
             ->whereNotNull('tutor_id')
-        ->where('tutor_request_status_id', TutorRequestStatus::ACCEPTED->value);
+        ->where('estado_solicitud_tutor_id', TutorRequestStatus::ACCEPTED->value);
 
         if ($user->hasRole('estudiante')) {
-            $enrollment = $user->enrollments()->where('is_active', true)->first();
+            $enrollment = $user->enrollments()->where('activo', true)->first();
             if (!$enrollment) {
                 $query->where('id', 0);
             } else {
-                $projectIds = ProjectStudent::where('enrollment_id', $enrollment->id)->pluck('project_id');
+                $projectIds = ProjectStudent::where('inscripcion_id', $enrollment->id)->pluck('proyecto_id');
                 $query->whereIn('id', $projectIds);
             }
         } elseif ($user->hasRole('docente')) {
@@ -101,7 +101,7 @@ class ReportController extends Controller
         }
 
         return view('reports.print', [
-            'title' => 'Tutorships Report',
+            'titulo' => 'Tutorships Report',
             'data' => $query->orderBy('updated_at', 'desc')->get(),
             'view' => 'reports.tables.tutorships'
         ]);
@@ -111,23 +111,23 @@ class ReportController extends Controller
         $user = auth()->user();
         $query = User::role('estudiante')
             ->with(['status', 'enrollments' => function($q) {
-                $q->where('is_active', true)->with('section.trayecto');
+                $q->where('activo', true)->with('section.trayecto');
             }]);
 
         if ($user->hasRole('estudiante')) {
             $query->where('id', $user->id);
         } elseif ($user->hasRole('docente')) {
             $query->whereHas('enrollments', function($q) use ($user) {
-                $q->where('is_active', true)
+                $q->where('activo', true)
                   ->whereHas('section.activeTeacher', function($sub) use ($user) {
-                      $sub->where('users.id', $user->id);
+                      $sub->where('usuarios.id', $user->id);
                   });
             });
         }
 
         return view('reports.print', [
-            'title' => 'Student Report',
-            'data' => $query->orderBy('name')->get(),
+            'titulo' => 'Student Report',
+            'data' => $query->orderBy('nombre')->get(),
             'view' => 'reports.tables.students'
         ]);
     }

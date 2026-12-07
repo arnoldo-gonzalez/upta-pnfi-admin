@@ -28,16 +28,16 @@ class ProjectEvaluated extends Notification
 
     public function toArray(object $notifiable): array
     {
-        $isApproved = $this->evaluation->status_id === UserStatus::ACTIVE->value;
-        $isProtocol = ($this->evaluation->stage?->name ?? 'Protocolo') === 'Protocolo';
+        $isApproved = $this->evaluation->estado_id === UserStatus::ACTIVE->value;
+        $isProtocol = ($this->evaluation->stage?->nombre ?? 'Protocolo') === 'Protocolo';
         $subject = $isProtocol ? 'Protocolo' : 'Defensa';
 
         return [
-            'project_id' => $this->project->id,
-            'title' => $isApproved ? $subject . ' Aprobado' : $subject . ' Rechazado',
+            'proyecto_id' => $this->project->id,
+            'titulo' => $isApproved ? $subject . ' Aprobado' : $subject . ' Rechazado',
             'message' => $isApproved
-                ? 'Tu proyecto "' . $this->project->title . '" fue aprobado en la etapa de ' . strtolower($subject) . '.'
-                : 'Tu proyecto "' . $this->project->title . '" requiere correcciones. Revisa las observaciones.',
+                ? 'Tu proyecto "' . $this->project->titulo . '" fue aprobado en la etapa de ' . strtolower($subject) . '.'
+                : 'Tu proyecto "' . $this->project->titulo . '" requiere correcciones. Revisa las observaciones.',
             'url' => route('projects.index'),
         ];
     }

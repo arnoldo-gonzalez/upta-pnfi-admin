@@ -20,7 +20,7 @@ class TutorLogController extends Controller
         // 1. Validaciones de seguridad
         $isMember = $project->students()
             ->whereHas('enrollment', function ($query) {
-                $query->where('user_id', auth()->id());
+                $query->where('usuario_id', auth()->id());
             })
             ->exists();
 
@@ -28,17 +28,17 @@ class TutorLogController extends Controller
             abort(403, 'No tienes permiso para agregar bitácoras a este proyecto.');
         }
 
-        if ($project->tutor_request_status_id !== TutorRequestStatus::ACCEPTED->value) {
+        if ($project->estado_solicitud_tutor_id !== TutorRequestStatus::ACCEPTED->value) {
             return back()->with('error', __('You must have an accepted tutor to add logs.'));
         }
 
-        if (! $project->section->is_active) {
-            return back()->with('error', __('The academic period is closed. You cannot add new logs.'));
+        if (! $project->section->activo) {
+            return back()->with('error', __('The academic periodo is closed. You cannot add new logs.'));
         }
 
         $request->validate([
-            'meeting_date' => ['required', 'date', 'before_or_equal:today'],
-            'description' => ['required', 'string'],
+            'fecha_reunion' => ['required', 'date', 'before_or_equal:today'],
+            'descripcion' => ['required', 'string'],
             'file' => ['nullable', 'file', 'mimes:pdf,doc,docx', 'max:10240'],
         ]);
 
@@ -81,20 +81,20 @@ class TutorLogController extends Controller
 
         // 3. Guardar el registro
         $log = TutorLog::create([
-            'project_id' => $project->id,
-            'user_id' => auth()->id(),
-            'meeting_date' => $request->meeting_date,
-            'description' => $request->description,
-            'file_path' => $filePath,
-            'status_id' => UserStatus::PENDING->value,
+            'proyecto_id' => $project->id,
+            'usuario_id' => auth()->id(),
+            'fecha_reunion' => $request->fecha_reunion,
+            'descripcion' => $request->descripcion,
+            'ruta_archivo' => $filePath,
+            'estado_id' => UserStatus::PENDING->value,
         ]);
 
         $project->tutor?->notify(new TutorResponse(
             'Nueva bitácora registrada',
-            'El equipo del proyecto "' . $project->title . '" cargó una nueva minuta de tutoría.'
+            'El equipo del proyecto "' . $project->titulo . '" cargó una nueva minuta de tutoría.'
         ));
 
-        AuditLog::record('create_tutor_log', 'Registró una bitácora del proyecto: ' . $project->title);
+        AuditLog::record('create_tutor_log', 'Registró una bitácora del proyecto: ' . $project->titulo);
 
         return back()->with('success', __('Tutor log added successfully.'));
     }
@@ -105,7 +105,7 @@ class TutorLogController extends Controller
         $project = $log->project;
         
         $isStudent = $project->students()->whereHas('enrollment', function($q) {
-            $q->where('user_id', auth()->id());
+            $q->where('usuario_id', auth()->id());
         })->exists();
 
         $isTutor = $project->tutor_id === auth()->id();
@@ -115,11 +115,11 @@ class TutorLogController extends Controller
             abort(403, 'No tienes permiso para descargar este archivo.');
         }
 
-        if (! $log->file_path || ! Storage::disk('public')->exists($log->file_path)) {
+        if (! $log->ruta_archivo || ! Storage::disk('public')->exists($log->ruta_archivo)) {
             abort(404, 'File not found.');
         }
 
-        $zipPath = Storage::disk('public')->path($log->file_path);
+        $zipPath = Storage::disk('public')->path($log->ruta_archivo);
 
         // 2. Extraer el archivo del ZIP en memoria
         $zip = new ZipArchive;
@@ -162,7 +162,7 @@ class TutorLogController extends Controller
     {
         $logs = $project->tutorLogs()
             ->with(['student', 'reviewer'])
-            ->orderByDesc('meeting_date')
+            ->orderByDesc('fecha_reunion')
             ->paginate(15);
 
         return view('coordinator.tutor-logs', compact('project', 'logs'));
@@ -172,9 +172,9 @@ class TutorLogController extends Controller
     {
         // Buscamos los proyectos donde este docente es el tutor aceptado
         $projects = Project::where('tutor_id', auth()->id())
-            ->where('tutor_request_status_id', TutorRequestStatus::ACCEPTED->value)
+            ->where('estado_solicitud_tutor_id', TutorRequestStatus::ACCEPTED->value)
             ->with(['tutorLogs' => function($q) {
-                $q->orderBy('meeting_date', 'desc');
+                $q->orderBy('fecha_reunion', 'desc');
             }, 'students.enrollment.student'])
             ->get();
 
@@ -188,30 +188,30 @@ class TutorLogController extends Controller
             abort(403);
         }
 
-        if ($log->status_id !== UserStatus::PENDING->value) {
+        if ($log->estado_id !== UserStatus::PENDING->value) {
             return back()->with('error', __('This log has already been reviewed.'));
         }
 
         $request->validate([
             'decision' => ['required', 'in:approved,rejected'],
-            'teacher_observations' => ['required_if:decision,rejected', 'nullable', 'string'],
+            'observaciones_docente' => ['required_if:decision,rejected', 'nullable', 'string'],
         ]);
 
         $log->update([
-            'status_id' => $request->decision === 'approved' ? UserStatus::ACTIVE->value : UserStatus::REJECTED->value,
-            'teacher_observations' => $request->teacher_observations,
-            'reviewed_by' => auth()->id(),
-            'reviewed_at' => now(),
+            'estado_id' => $request->decision === 'approved' ? UserStatus::ACTIVE->value : UserStatus::REJECTED->value,
+            'observaciones_docente' => $request->observaciones_docente,
+            'revisado_por' => auth()->id(),
+            'revisado_en' => now(),
         ]);
 
         AuditLog::record(
             'review_tutor_log',
-            ($request->decision === 'approved' ? 'Aprobó' : 'Rechazó') . ' una bitácora del proyecto: ' . $log->project->title
+            ($request->decision === 'approved' ? 'Aprobó' : 'Rechazó') . ' una bitácora del proyecto: ' . $log->project->titulo
         );
 
         $log->student?->notify(new TutorResponse(
             'Bitácora revisada',
-            'Tu minuta del proyecto "' . $log->project->title . '" fue '
+            'Tu minuta del proyecto "' . $log->project->titulo . '" fue '
                 . ($request->decision === 'approved' ? 'aprobada' : 'rechazada') . '.'
         ));
 

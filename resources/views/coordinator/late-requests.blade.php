@@ -1,15 +1,15 @@
 <x-app-layout>
     <div class="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
-        <x-heading level="h1" class="mb-6">{{ __('Late Submission Requests') }}</x-heading>
+        <x-heading level="h1" class="mb-6">{{ 'Solicitudes de Envío Extemporáneo' }}</x-heading>
 
         <div class="bg-white shadow-md rounded-lg border border-gray-200 overflow-hidden">
             <table class="min-w-full divide-y divide-gray-200">
                 <thead class="bg-upta-50">
                     <tr>
-                        <th class="px-6 py-3 text-left text-xs font-bold text-upta-900 uppercase">{{ __('Project') }}</th>
-                        <th class="px-6 py-3 text-left text-xs font-bold text-upta-900 uppercase">{{ __('Student') }}</th>
-                        <th class="px-6 py-3 text-left text-xs font-bold text-upta-900 uppercase">{{ __('Reason') }}</th>
-                        <th class="px-6 py-3 text-center text-xs font-bold text-upta-900 uppercase">{{ __('Actions') }}</th>
+                        <th class="px-6 py-3 text-left text-xs font-bold text-upta-900 uppercase">{{ 'Proyecto' }}</th>
+                        <th class="px-6 py-3 text-left text-xs font-bold text-upta-900 uppercase">{{ 'Estudiante' }}</th>
+                        <th class="px-6 py-3 text-left text-xs font-bold text-upta-900 uppercase">{{ 'Motivo' }}</th>
+                        <th class="px-6 py-3 text-center text-xs font-bold text-upta-900 uppercase">{{ 'Acciones' }}</th>
                     </tr>
                 </thead>
                 <tbody class="bg-white divide-y divide-gray-200">
@@ -17,19 +17,19 @@
                         <!-- Envolvemos la fila en Alpine para manejar su propio modal -->
                         <tr x-data="{ showReasonModal: false }">
                             <td class="px-6 py-4">
-                                <div class="text-sm font-medium text-gray-900">{{ $req->project->title }}</div>
+                                <div class="text-sm font-medium text-gray-900">{{ $req->project->titulo }}</div>
                             </td>
                             <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                {{ $req->user->name }}
+                                {{ $req->user->nombre }}
                             </td>
                             <td class="px-6 py-4 text-sm text-gray-600 max-w-[250px]">
                                 <!-- Truncamos el texto para evitar overflow -->
-                                <p class="italic truncate" title="{{ $req->reason }}">
-                                    "{{ Str::limit($req->reason, 50) }}"
+                                <p class="italic truncate" title="{{ $req->motivo }}">
+                                    "{{ Str::limit($req->motivo, 50) }}"
                                 </p>
                                 <!-- Botón para abrir el modal -->
                                 <button @click="showReasonModal = true" class="text-xs text-upta-600 hover:text-upta-800 font-semibold mt-1 underline">
-                                    {{ __('Read full reason') }}
+                                    {{ 'Leer motivo completo' }}
                                 </button>
 
                                 <!-- MODAL DE LA JUSTIFICACIÓN (Alpine) -->
@@ -50,10 +50,10 @@
                                             
                                             <div class="bg-white px-4 pb-4 pt-5 sm:p-6 sm:pb-4">
                                                 <h3 class="text-lg font-semibold leading-6 text-gray-900 mb-4" id="modal-title">
-                                                    {{ __('Late Submission Reason') }}
+                                                    {{ 'Motivo del Envío Extemporáneo' }}
                                                 </h3>
                                                 <div class="bg-gray-50 p-4 rounded border border-gray-200 text-sm text-gray-700 whitespace-pre-wrap max-h-60 overflow-y-auto">
-                                                    "{{ $req->reason }}"
+                                                    "{{ $req->motivo }}"
                                                 </div>
                                             </div>
                                             
@@ -63,7 +63,7 @@
                                                     @csrf
                                                     <input type="hidden" name="decision" value="rejected">
                                                     <button type="submit" class="w-full inline-flex justify-center rounded-md bg-red-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-red-500 transition-colors">
-                                                        {{ __('Reject') }}
+                                                        {{ 'Rechazar' }}
                                                     </button>
                                                 </form>
                                                 <!-- Botón Aprobar -->
@@ -71,12 +71,12 @@
                                                     @csrf
                                                     <input type="hidden" name="decision" value="approved">
                                                     <button type="submit" class="w-full inline-flex justify-center rounded-md bg-green-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-green-500 transition-colors">
-                                                        {{ __('Approve') }}
+                                                        {{ 'Aprobar' }}
                                                     </button>
                                                 </form>
                                                 <!-- Botón Cerrar (móvil) -->
                                                 <button type="button" @click="showReasonModal = false" class="mt-3 inline-flex w-full justify-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:hidden">
-                                                    {{ __('Cancel') }}
+                                                    {{ 'Cancelar' }}
                                                 </button>
                                             </div>
                                         </div>
@@ -91,14 +91,14 @@
                                         @csrf
                                         <input type="hidden" name="decision" value="approved">
                                         <button type="submit" class="bg-green-500 hover:bg-green-600 text-white px-3 py-1.5 rounded-md text-xs font-bold transition-colors">
-                                            {{ __('Approve') }}
+                                            {{ 'Aprobar' }}
                                         </button>
                                     </form>
                                     <form action="{{ route('late-requests.review', $req) }}" method="POST">
                                         @csrf
                                         <input type="hidden" name="decision" value="rejected">
                                         <button type="submit" class="bg-red-500 hover:bg-red-600 text-white px-3 py-1.5 rounded-md text-xs font-bold transition-colors">
-                                            {{ __('Reject') }}
+                                            {{ 'Rechazar' }}
                                         </button>
                                     </form>
                                 </div>
@@ -107,7 +107,7 @@
                     @empty
                         <tr>
                             <td colspan="4" class="px-6 py-10 text-center text-gray-500">
-                                {{ __('No pending late submission requests.') }}
+                                {{ 'No hay solicitudes extemporáneas pendientes.' }}
                             </td>
                         </tr>
                     @endforelse

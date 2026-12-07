@@ -23,10 +23,10 @@ class SectionController extends Controller
 
     public function create()
     {
-        $trayectos = Trayecto::orderBy('number')->get();
+        $trayectos = Trayecto::orderBy('numero')->get();
         $teachers = User::role('docente')
-            ->where('status_id', \App\Enums\UserStatus::ACTIVE->value)
-            ->orderBy('name')
+            ->where('estado_id', \App\Enums\UserStatus::ACTIVE->value)
+            ->orderBy('nombre')
             ->get();
 
         return view('sections.create', compact('trayectos', 'teachers'));
@@ -34,13 +34,13 @@ class SectionController extends Controller
 
     public function edit(Section $section)
     {
-        $trayectos = Trayecto::orderBy('number')->get();
+        $trayectos = Trayecto::orderBy('numero')->get();
         $teachers = User::role('docente')
-            ->where('status_id', \App\Enums\UserStatus::ACTIVE->value)
-            ->orderBy('name')
+            ->where('estado_id', \App\Enums\UserStatus::ACTIVE->value)
+            ->orderBy('nombre')
             ->get();
 
-        $activeTeacher = $section->teachers()->wherePivot('is_active', true)->first();
+        $activeTeacher = $section->teachers()->wherePivot('activo', true)->first();
         $activeTeacherId = $activeTeacher ? $activeTeacher->id : null;
         
         return view('sections.edit', compact('section', 'trayectos', 'teachers', 'activeTeacherId'));
@@ -49,45 +49,45 @@ class SectionController extends Controller
     public function update(Request $request, Section $section)
     {
         $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'max_team_size' => ['required', 'integer', 'min:1'],
+            'nombre' => ['required', 'string', 'max:255'],
+            'maximo_equipo' => ['required', 'integer', 'min:1'],
             'trayecto_id' => ['required', 'exists:trayectos,id'],
-            'period' => ['required', 'string', 'max:20'],
-            'is_active' => ['nullable', 'boolean'],
-            'teacher_id' => ['nullable', 'exists:users,id'],
+            'periodo' => ['required', 'string', 'max:20'],
+            'activo' => ['nullable', 'boolean'],
+            'teacher_id' => ['nullable', 'exists:usuarios,id'],
         ]);
 
         if ($request->filled('teacher_id') && ! User::role('docente')
-            ->where('status_id', \App\Enums\UserStatus::ACTIVE->value)
+            ->where('estado_id', \App\Enums\UserStatus::ACTIVE->value)
             ->whereKey($request->teacher_id)
             ->exists()) {
             return back()->withInput()->withErrors(['teacher_id' => __('The selected user is not an active teacher.')]);
         }
 
         $section->update([
-            'name' => $request->name,
+            'nombre' => $request->nombre,
             'trayecto_id' => $request->trayecto_id,
-            'max_team_size' => $request->max_team_size,
-            'period' => $request->period,
-            'is_active' => $request->has('is_active') ? $request->boolean('is_active') : $section->is_active,
+            'maximo_equipo' => $request->maximo_equipo,
+            'periodo' => $request->periodo,
+            'activo' => $request->has('activo') ? $request->boolean('activo') : $section->activo,
         ]);
 
-        $currentActiveTeacher = $section->teachers()->wherePivot('is_active', true)->first();
+        $currentActiveTeacher = $section->teachers()->wherePivot('activo', true)->first();
         $newTeacherId = $request->filled('teacher_id') ? (int) $request->teacher_id : null;
 
         // Solo se toca el pivote si el asesor realmente cambió (o se quitó).
         if (! $currentActiveTeacher || $currentActiveTeacher->id !== $newTeacherId) {
             $section->teachers()->updateExistingPivot(
-                $section->teachers()->wherePivot('is_active', true)->pluck('users.id')->toArray(),
-                ['is_active' => false]
+                $section->teachers()->wherePivot('activo', true)->pluck('usuarios.id')->toArray(),
+                ['activo' => false]
             );
 
             if ($newTeacherId) {
-                $section->teachers()->attach($newTeacherId, ['is_active' => true]);
+                $section->teachers()->attach($newTeacherId, ['activo' => true]);
             }
         }
 
-        AuditLog::record('update_section', 'Editó la sección ' . $section->name . ' del periodo ' . $section->period);
+        AuditLog::record('update_section', 'Editó la sección ' . $section->nombre . ' del periodo ' . $section->periodo);
 
         return redirect()->route('sections.index')->with('success', __('Section updated successfully.'));
     }
@@ -98,10 +98,10 @@ class SectionController extends Controller
     public function destroy(Section $section)
     {
         if ($section->projects()->exists() || $section->enrollments()->exists()) {
-            return back()->with('error', __('This section has projects or enrollments and cannot be deleted. Close the period instead.'));
+            return back()->with('error', __('This section has projects or enrollments and cannot be deleted. Close the periodo instead.'));
         }
 
-        $name = $section->name;
+        $name = $section->nombre;
         $section->delete();
 
         AuditLog::record('delete_section', 'Eliminó la sección ' . $name);
@@ -113,32 +113,32 @@ class SectionController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'name' => ['required', 'string', 'max:255'],
+            'nombre' => ['required', 'string', 'max:255'],
             'trayecto_id' => ['required', 'exists:trayectos,id'],
-            'max_team_size' => ['required', 'integer', 'min:1'],
-            'teacher_id' => ['nullable', 'exists:users,id'],
-            'period' => ['required', 'string', 'max:20'],
+            'maximo_equipo' => ['required', 'integer', 'min:1'],
+            'teacher_id' => ['nullable', 'exists:usuarios,id'],
+            'periodo' => ['required', 'string', 'max:20'],
         ]);
 
         if ($request->filled('teacher_id') && ! User::role('docente')
-            ->where('status_id', \App\Enums\UserStatus::ACTIVE->value)
+            ->where('estado_id', \App\Enums\UserStatus::ACTIVE->value)
             ->whereKey($request->teacher_id)
             ->exists()) {
             return back()->withInput()->withErrors(['teacher_id' => __('The selected user is not an active teacher.')]);
         }
 
         $section = Section::create([
-            'name' => $request->name,
+            'nombre' => $request->nombre,
             'trayecto_id' => $request->trayecto_id,
-            'max_team_size' => $request->max_team_size,
-            'period' => $request->period,
-            'is_active' => true,      
+            'maximo_equipo' => $request->maximo_equipo,
+            'periodo' => $request->periodo,
+            'activo' => true,      
         ]);
 
-        AuditLog::record('create_section', 'Creó la sección ' . $section->name . ' para el periodo ' . $section->period);
+        AuditLog::record('create_section', 'Creó la sección ' . $section->nombre . ' para el periodo ' . $section->periodo);
 
         if ($request->filled('teacher_id')) {
-            $section->teachers()->attach($request->teacher_id, ['is_active' => true]);
+            $section->teachers()->attach($request->teacher_id, ['activo' => true]);
         }
 
         return redirect()->route('sections.index')->with('success', __('Section created successfully.'));
@@ -148,13 +148,13 @@ class SectionController extends Controller
     public function closePeriod(Request $request)
     {
         $request->validate([
-            'period' => ['nullable', 'string', 'max:20'],
+            'periodo' => ['nullable', 'string', 'max:20'],
         ]);
 
-        $period = $request->input('period');
+        $periodo = $request->input('periodo');
 
-        $sections = Section::where('is_active', true)
-            ->when($period, fn ($query) => $query->where('period', $period))
+        $sections = Section::where('activo', true)
+            ->when($periodo, fn ($query) => $query->where('periodo', $periodo))
             ->get();
 
         if ($sections->isEmpty()) {
@@ -163,16 +163,16 @@ class SectionController extends Controller
 
         DB::transaction(function () use ($sections) {
             foreach ($sections as $section) {
-                $section->update(['is_active' => false]);
+                $section->update(['activo' => false]);
 
                 // Cerrar también las inscripciones para que no sigan contando como activas.
                 $section->enrollments()
-                    ->where('is_active', true)
-                    ->update(['is_active' => false, 'completed_at' => now()]);
+                    ->where('activo', true)
+                    ->update(['activo' => false, 'completado_en' => now()]);
             }
         });
 
-        AuditLog::record('close_period', 'Cerró ' . $sections->count() . ' sección(es)' . ($period ? ' del periodo ' . $period : '') . '.');
+        AuditLog::record('close_period', 'Cerró ' . $sections->count() . ' sección(es)' . ($periodo ? ' del periodo ' . $periodo : '') . '.');
 
         return redirect()->route('sections.index')->with('success', __('The selected sections and their enrollments have been closed.'));
     }
@@ -185,10 +185,10 @@ class SectionController extends Controller
             'new_period' => ['required', 'string', 'different:current_period'],
         ]);
 
-        $currentSections = Section::with('activeTeacher')->where('period', $request->current_period)->get();
+        $currentSections = Section::with('activeTeacher')->where('periodo', $request->current_period)->get();
 
         if ($currentSections->isEmpty()) {
-            return back()->with('error', __('No sections found for the period :period.', ['period' => $request->current_period]));
+            return back()->with('error', __('No sections found for the periodo :periodo.', ['periodo' => $request->current_period]));
         }
 
         $created = 0;
@@ -196,9 +196,9 @@ class SectionController extends Controller
         DB::transaction(function () use ($currentSections, $request, &$created) {
             foreach ($currentSections as $section) {
                 // Evitar duplicados si se pulsa "clonar" dos veces.
-                $exists = Section::where('name', $section->name)
+                $exists = Section::where('nombre', $section->nombre)
                     ->where('trayecto_id', $section->trayecto_id)
-                    ->where('period', $request->new_period)
+                    ->where('periodo', $request->new_period)
                     ->exists();
 
                 if ($exists) {
@@ -206,17 +206,17 @@ class SectionController extends Controller
                 }
 
                 $newSection = Section::create([
-                    'name' => $section->name,
+                    'nombre' => $section->nombre,
                     'trayecto_id' => $section->trayecto_id,
-                    'max_team_size' => $section->max_team_size,
-                    'period' => $request->new_period,
-                    'is_active' => true,
+                    'maximo_equipo' => $section->maximo_equipo,
+                    'periodo' => $request->new_period,
+                    'activo' => true,
                 ]);
 
                 // Copiar el asesor activo para que la nueva sección sea usable.
                 $advisor = $section->activeTeacher->first();
                 if ($advisor) {
-                    $newSection->teachers()->attach($advisor->id, ['is_active' => true]);
+                    $newSection->teachers()->attach($advisor->id, ['activo' => true]);
                 }
 
                 $created++;
@@ -225,7 +225,7 @@ class SectionController extends Controller
 
         AuditLog::record('clone_period', 'Clonó ' . $created . ' sección(es) al periodo ' . $request->new_period . '.');
 
-        return redirect()->route('sections.index')->with('success', __('Sections cloned to period :period successfully.', ['period' => $request->new_period]));
+        return redirect()->route('sections.index')->with('success', __('Sections cloned to periodo :periodo successfully.', ['periodo' => $request->new_period]));
     }
 
 }

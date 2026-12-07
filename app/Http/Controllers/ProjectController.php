@@ -35,13 +35,13 @@ class ProjectController extends Controller
         }
 
         // 2. Si es estudiante, verificar su inscripción
-        $enrollment = $user->enrollments()->where('is_active', true)->first();
+        $enrollment = $user->enrollments()->where('activo', true)->first();
 
         if (!$enrollment) {
             return redirect()->route('dashboard')->with('error', __('You do not have an active enrollment.'));
         }
 
-        $projectStudent = ProjectStudent::where('enrollment_id', $enrollment->id)->first();
+        $projectStudent = ProjectStudent::where('inscripcion_id', $enrollment->id)->first();
         $project = $projectStudent ? $projectStudent->project : null;
 
         $teamMembers = collect();
@@ -50,43 +50,43 @@ class ProjectController extends Controller
         $sentInvitations = collect();
         $availableTeachers = collect();
 
-        if ($project && $project->status_id === UserStatus::ACTIVE->value && $project->section->is_active) {
-            $advisorId = $project->section->activeTeacher()->value('users.id');
+        if ($project && $project->estado_id === UserStatus::ACTIVE->value && $project->section->activo) {
+            $advisorId = $project->section->activeTeacher()->value('usuarios.id');
 
             $availableTeachers = User::role('docente')
-                ->where('status_id', UserStatus::ACTIVE->value)
+                ->where('estado_id', UserStatus::ACTIVE->value)
                 ->when($advisorId, fn ($query) => $query->where('id', '!=', $advisorId))
-                ->orderBy('name')
+                ->orderBy('nombre')
                 ->get();
         }
 
         $receivedInvitations = ProjectInvitation::with(['project', 'sender.student'])
-            ->where('receiver_enrollment_id', $enrollment->id)
-            ->where('status_id', UserStatus::PENDING->value)
+            ->where('inscripcion_receptor_id', $enrollment->id)
+            ->where('estado_id', UserStatus::PENDING->value)
         ->get();
         
         if ($project) {
             $teamMembers = ProjectStudent::with('enrollment.student')
-                ->where('project_id', $project->id)
+                ->where('proyecto_id', $project->id)
             ->get();
 
             $sentInvitations = ProjectInvitation::with(['receiver.student', 'status'])
-                ->where('project_id', $project->id)
+                ->where('proyecto_id', $project->id)
                 ->orderBy('created_at', 'desc')
             ->get();
 
-            if ($project->status_id === UserStatus::DRAFT->value) {
+            if ($project->estado_id === UserStatus::DRAFT->value) {
                 $availableStudents = Enrollment::with('student')
-                    ->where('section_id', $enrollment->section_id)
-                    ->where('is_active', true)
+                    ->where('seccion_id', $enrollment->seccion_id)
+                    ->where('activo', true)
                     ->where('id', '!=', $enrollment->id)
                     ->whereHas('student', function($query) {
-                        $query->where('status_id', UserStatus::ACTIVE->value);
+                        $query->where('estado_id', UserStatus::ACTIVE->value);
                     })
                     ->whereDoesntHave('projectStudents') 
                     ->whereDoesntHave('receivedInvitations', function($query) use ($project) {
-                        $query->where('project_id', $project->id)
-                            ->where('status_id', UserStatus::PENDING->value);
+                        $query->where('proyecto_id', $project->id)
+                            ->where('estado_id', UserStatus::PENDING->value);
                     })
                 ->get();
             }
@@ -95,8 +95,8 @@ class ProjectController extends Controller
         $studentsJson = $availableStudents->map(function ($enrollment) {
             return [
                 'id' => $enrollment->id,
-                'name' => $enrollment->student->name,
-                'credential' => (string) $enrollment->student->credential,
+                'nombre' => $enrollment->student->nombre,
+                'cedula' => (string) $enrollment->student->cedula,
             ];
         });
 
@@ -107,7 +107,7 @@ class ProjectController extends Controller
     {
         /** @var \App\Models\User $user */
         $user = auth()->user();
-        $enrollment = $user->enrollments()->where('is_active', true)->first();
+        $enrollment = $user->enrollments()->where('activo', true)->first();
 
         if (!$enrollment) {
             return redirect()->route('dashboard')->with('error', __('You do not have an active enrollment.'));
@@ -125,7 +125,7 @@ class ProjectController extends Controller
     {
         $this->authorizeProjectMember($project);
 
-        if (! in_array($project->status_id, [UserStatus::DRAFT->value, UserStatus::NEEDS_CORRECTIONS->value], true)) {
+        if (! in_array($project->estado_id, [UserStatus::DRAFT->value, UserStatus::NEEDS_CORRECTIONS->value], true)) {
             return redirect()->route('projects.index')
                 ->with('error', __('This project can no longer be edited.'));
         }
@@ -141,17 +141,17 @@ class ProjectController extends Controller
     {
         $this->authorizeProjectMember($project);
 
-        if (! in_array($project->status_id, [UserStatus::DRAFT->value, UserStatus::NEEDS_CORRECTIONS->value], true)) {
+        if (! in_array($project->estado_id, [UserStatus::DRAFT->value, UserStatus::NEEDS_CORRECTIONS->value], true)) {
             return redirect()->route('projects.index')
                 ->with('error', __('This project can no longer be edited.'));
         }
 
-        if (! $project->section->is_active) {
-            return back()->with('error', __('The academic period is closed. You cannot edit the project.'));
+        if (! $project->section->activo) {
+            return back()->with('error', __('The academic periodo is closed. You cannot edit the project.'));
         }
 
         $trayectoId = $project->section->trayecto_id;
-        $isValidLine = InvestigationLine::where('id', $request->investigation_line_id)
+        $isValidLine = InvestigationLine::where('id', $request->linea_investigacion_id)
             ->whereHas('thematicAxis', function ($q) use ($trayectoId) {
                 $q->where('trayecto_id', $trayectoId);
             })->exists();
@@ -161,18 +161,18 @@ class ProjectController extends Controller
         }
 
         $validated = $request->validate([
-            'title' => ['required', 'string', 'max:255'],
-            'investigation_line_id' => ['required'],
-            'justification' => ['required', 'string'],
+            'titulo' => ['required', 'string', 'max:255'],
+            'linea_investigacion_id' => ['required'],
+            'justificacion' => ['required', 'string'],
         ]);
 
         $project->update([
-            'title' => $validated['title'],
-            'investigation_line_id' => $validated['investigation_line_id'],
-            'justification' => $validated['justification'],
+            'titulo' => $validated['titulo'],
+            'linea_investigacion_id' => $validated['linea_investigacion_id'],
+            'justificacion' => $validated['justificacion'],
         ]);
 
-        AuditLog::record('update_project', 'Actualizó los datos del proyecto: ' . $project->title);
+        AuditLog::record('update_project', 'Actualizó los datos del proyecto: ' . $project->titulo);
 
         return redirect()->route('projects.index')->with('success', __('Project updated successfully.'));
     }
@@ -183,7 +183,7 @@ class ProjectController extends Controller
 
         $isMember = $project->students()
             ->whereHas('enrollment', function ($query) use ($user) {
-                $query->where('user_id', $user->id);
+                $query->where('usuario_id', $user->id);
             })
             ->exists();
 
@@ -194,24 +194,24 @@ class ProjectController extends Controller
 
     public function store(Request $request)
     {
-        $enrollment = auth()->user()->enrollments()->where('is_active', true)->first();
+        $enrollment = auth()->user()->enrollments()->where('activo', true)->first();
 
         if (!$enrollment) {
             return back()->with('error', __('You do not have an active enrollment.'));
         }
 
-        if (!$enrollment->section->is_active) {
+        if (!$enrollment->section->activo) {
             return back()->with('error', __('You cannot create a project in a closed section.'));
         }
 
         // Un estudiante solo puede pertenecer a un proyecto por inscripción.
-        if (ProjectStudent::where('enrollment_id', $enrollment->id)->exists()) {
+        if (ProjectStudent::where('inscripcion_id', $enrollment->id)->exists()) {
             return redirect()->route('projects.index')
                 ->with('error', __('You already have a project registered for this enrollment.'));
         }
 
         $trayectoId = $enrollment->section->trayecto_id;
-        $isValidLine = InvestigationLine::where('id', $request->investigation_line_id)
+        $isValidLine = InvestigationLine::where('id', $request->linea_investigacion_id)
             ->whereHas('thematicAxis', function($q) use ($trayectoId) {
                 $q->where('trayecto_id', $trayectoId);
             })->exists();
@@ -221,9 +221,9 @@ class ProjectController extends Controller
         }
 
         $request->validate([
-            'title' => ['required', 'string', 'max:255'],
-            'investigation_line_id' => ['required'],
-            'justification' => ['required', 'string'],
+            'titulo' => ['required', 'string', 'max:255'],
+            'linea_investigacion_id' => ['required'],
+            'justificacion' => ['required', 'string'],
         ]);
 
         try {
@@ -231,28 +231,28 @@ class ProjectController extends Controller
                 // Serializa la creación por inscripción para evitar dos proyectos.
                 Enrollment::whereKey($enrollment->id)->lockForUpdate()->first();
 
-                if (ProjectStudent::where('enrollment_id', $enrollment->id)->exists()) {
+                if (ProjectStudent::where('inscripcion_id', $enrollment->id)->exists()) {
                     throw new \RuntimeException('Ya tienes un proyecto registrado para esta inscripción.');
                 }
 
                 $activeTeacher = $enrollment->section->activeTeacher->first();
 
                 $project = Project::create([
-                    'title' => $request->title,
-                    'investigation_line_id' => $request->investigation_line_id,
-                    'justification' => $request->justification,
-                    'status_id' => UserStatus::DRAFT->value,
-                    'section_id' => $enrollment->section_id,
-                    'section_teacher_id' => $activeTeacher ? $activeTeacher->pivot->id : null,
-                    'tutor_request_status_id' => TutorRequestStatus::NO_REQUEST->value,
+                    'titulo' => $request->titulo,
+                    'linea_investigacion_id' => $request->linea_investigacion_id,
+                    'justificacion' => $request->justificacion,
+                    'estado_id' => UserStatus::DRAFT->value,
+                    'seccion_id' => $enrollment->seccion_id,
+                    'docente_seccion_id' => $activeTeacher ? $activeTeacher->pivot->id : null,
+                    'estado_solicitud_tutor_id' => TutorRequestStatus::NO_REQUEST->value,
                 ]);
 
                 ProjectStudent::create([
-                    'project_id' => $project->id,
-                    'enrollment_id' => $enrollment->id,
+                    'proyecto_id' => $project->id,
+                    'inscripcion_id' => $enrollment->id,
                 ]);
 
-                AuditLog::record('create_project', 'Creó el proyecto: ' . $project->title);
+                AuditLog::record('create_project', 'Creó el proyecto: ' . $project->titulo);
             });
         } catch (\RuntimeException $e) {
             return back()->with('error', $e->getMessage());
@@ -268,7 +268,7 @@ class ProjectController extends Controller
         // Autorización: solo un integrante del proyecto (o un admin) puede enviar.
         $isMember = $project->students()
             ->whereHas('enrollment', function ($query) use ($user) {
-                $query->where('user_id', $user->id);
+                $query->where('usuario_id', $user->id);
             })
             ->exists();
 
@@ -276,8 +276,8 @@ class ProjectController extends Controller
             abort(403, 'No tienes permiso para enviar el protocolo de este proyecto.');
         }
 
-        if (! $project->section->is_active) {
-            return back()->with('error', __('The academic period is closed. You cannot submit the protocol.'));
+        if (! $project->section->activo) {
+            return back()->with('error', __('The academic periodo is closed. You cannot submit the protocol.'));
         }
 
         $template = ProtocolTemplate::active();
@@ -287,14 +287,14 @@ class ProjectController extends Controller
         }
 
         if (! AcademicActivity::isOpen('protocol_submission')
-            && ! $project->allow_late_submission
+            && ! $project->permitir_envio_tardio
             && ! $project->lateSubmissionRequests()
-                ->where('status_id', UserStatus::ACTIVE->value)
+                ->where('estado_id', UserStatus::ACTIVE->value)
                 ->exists()) {
             return back()->with('error', __('The deadline has passed. You must request a late submission authorization.'));
         }
         
-        if (!in_array($project->status_id, [UserStatus::DRAFT->value, UserStatus::NEEDS_CORRECTIONS->value])) {
+        if (!in_array($project->estado_id, [UserStatus::DRAFT->value, UserStatus::NEEDS_CORRECTIONS->value])) {
             return back()->with('error', 'This project cannot be submitted at this time.');
         }
 
@@ -307,44 +307,44 @@ class ProjectController extends Controller
                 $relativePath = $docxService->generateToStorage($template, $validated, 'protocols');
 
                 // Crear ProjectDocument
-                $protocolType = DocumentType::where('name', 'Protocolo')->first();
+                $protocolType = DocumentType::where('nombre', 'Protocolo')->first();
 
                 if (! $protocolType) {
                     throw new \RuntimeException('No existe el tipo de documento "Protocolo". Ejecuta los seeders.');
                 }
 
-                $submissionCount = ProjectDocument::where('project_id', $project->id)
-                    ->where('document_type_id', $protocolType->id)
+                $submissionCount = ProjectDocument::where('proyecto_id', $project->id)
+                    ->where('tipo_documento_id', $protocolType->id)
                     ->count() + 1;
 
                 $document = ProjectDocument::create([
-                    'project_id' => $project->id,
-                    'document_type_id' => $protocolType->id,
-                    'user_id' => auth()->id(),
-                    'file_path' => $relativePath,
-                    'submission_number' => $submissionCount,
-                    'protocol_template_id' => $template->id,
+                    'proyecto_id' => $project->id,
+                    'tipo_documento_id' => $protocolType->id,
+                    'usuario_id' => auth()->id(),
+                    'ruta_archivo' => $relativePath,
+                    'numero_envio' => $submissionCount,
+                    'plantilla_protocolo_id' => $template->id,
                 ]);
 
                 // Guardar cada respuesta en project_protocol_answers
                 foreach ($validated as $key => $value) {
                     ProjectProtocolAnswer::create([
-                        'project_document_id' => $document->id,
-                        'placeholder_key' => $key,
-                        'value' => (string) $value,
+                        'documento_proyecto_id' => $document->id,
+                        'clave_marcador' => $key,
+                        'valor' => (string) $value,
                     ]);
                 }
 
                 // Cambiar el estado a PENDING y REINICIAR EVALUACIONES
                 $project->update([
-                    'status_id' => UserStatus::PENDING->value,
-                    'allow_late_submission' => false,
+                    'estado_id' => UserStatus::PENDING->value,
+                    'permitir_envio_tardio' => false,
                 ]);
 
                 // Si es una reentrega, reseteamos a los mismos evaluadores
                 $this->createNewEvaluationsForSubmission($project, $document);
 
-                AuditLog::record('submit_protocol', 'Envió el protocolo del proyecto: ' . $project->title);
+                AuditLog::record('submit_protocol', 'Envió el protocolo del proyecto: ' . $project->titulo);
             });
         } catch (\Throwable $e) {
             report($e);
@@ -356,7 +356,7 @@ class ProjectController extends Controller
     }
 
     private function createNewEvaluationsForSubmission(Project $project, ProjectDocument $newDocument) {
-        $protocolStage = EvaluationStage::where('name', 'Protocolo')->first();
+        $protocolStage = EvaluationStage::where('nombre', 'Protocolo')->first();
 
         if (! $protocolStage) {
             return;
@@ -364,19 +364,19 @@ class ProjectController extends Controller
 
         // 1. Buscamos si ya existían evaluadores asignados en envíos anteriores
         // (antes de borrar las pendientes, para conservar a los evaluadores).
-        $previousEvaluators = ProjectEvaluation::where('project_id', $project->id)
-            ->where('stage_id', $protocolStage->id)
-            ->pluck('user_id')
+        $previousEvaluators = ProjectEvaluation::where('proyecto_id', $project->id)
+            ->where('etapa_id', $protocolStage->id)
+            ->pluck('usuario_id')
             ->unique();
 
         // Cerramos las evaluaciones pendientes de envíos anteriores para que no
         // queden como tareas huérfanas en la bandeja de los jurados.
-        ProjectEvaluation::where('project_id', $project->id)
-            ->where('stage_id', $protocolStage->id)
-            ->where('status_id', UserStatus::PENDING->value)
+        ProjectEvaluation::where('proyecto_id', $project->id)
+            ->where('etapa_id', $protocolStage->id)
+            ->where('estado_id', UserStatus::PENDING->value)
             ->where(function ($query) use ($newDocument) {
-                $query->whereNull('project_document_id')
-                    ->orWhere('project_document_id', '!=', $newDocument->id);
+                $query->whereNull('documento_proyecto_id')
+                    ->orWhere('documento_proyecto_id', '!=', $newDocument->id);
             })
             ->delete();
 
@@ -389,12 +389,12 @@ class ProjectController extends Controller
         // 3. Si ya existían (es un reenvío), creamos NUEVOS registros para el nuevo documento
         foreach ($previousEvaluators as $teacherId) {
             ProjectEvaluation::create([
-                'project_id' => $project->id,
-                'user_id' => $teacherId,
-                'stage_id' => $protocolStage->id,
-                'project_document_id' => $newDocument->id,
-                'status_id' => UserStatus::PENDING->value,
-                'observations' => null,
+                'proyecto_id' => $project->id,
+                'usuario_id' => $teacherId,
+                'etapa_id' => $protocolStage->id,
+                'documento_proyecto_id' => $newDocument->id,
+                'estado_id' => UserStatus::PENDING->value,
+                'observaciones' => null,
             ]);
 
             // Notificamos al docente que tiene una nueva versión por revisar
@@ -408,7 +408,7 @@ class ProjectController extends Controller
     {
         // Traemos todos los proyectos que ya hayan subido su protocolo (que no estén en Borrador)
         $projects = Project::with(['section.trayecto', 'investigationLine', 'students.enrollment.student'])
-            ->where('status_id', '!=', UserStatus::DRAFT->value)
+            ->where('estado_id', '!=', UserStatus::DRAFT->value)
             ->orderBy('updated_at', 'desc')
             ->paginate(10);
 
@@ -420,7 +420,7 @@ class ProjectController extends Controller
         // Proyectos que ya tienen un tutor asignado
         $projects = Project::with(['section.trayecto', 'tutor'])
             ->whereNotNull('tutor_id')
-            ->where('tutor_request_status_id', \App\Enums\TutorRequestStatus::ACCEPTED->value)
+            ->where('estado_solicitud_tutor_id', \App\Enums\TutorRequestStatus::ACCEPTED->value)
             ->orderBy('updated_at', 'desc')
             ->paginate(10);
 

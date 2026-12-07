@@ -13,23 +13,23 @@ class TrayectoSeeder extends Seeder
     public function run(): void
     {
         Trayecto::firstOrCreate(
-            ['number' => 1],
-            ['name' => 'Trayecto I']
+            ['numero' => 1],
+            ['nombre' => 'Trayecto I']
         );
 
         Trayecto::firstOrCreate(
-            ['number' => 2],
-            ['name' => 'Trayecto II']
+            ['numero' => 2],
+            ['nombre' => 'Trayecto II']
         );
 
         Trayecto::firstOrCreate(
-            ['number' => 3],
-            ['name' => 'Trayecto III']
+            ['numero' => 3],
+            ['nombre' => 'Trayecto III']
         );
 
         Trayecto::firstOrCreate(
-            ['number' => 4],
-            ['name' => 'Trayecto IV']
+            ['numero' => 4],
+            ['nombre' => 'Trayecto IV']
         );
     }
 }

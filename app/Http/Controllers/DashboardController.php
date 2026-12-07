@@ -40,16 +40,16 @@ class DashboardController extends Controller
         // 1. DATOS PARA COORDINADORES Y ADMINS (Vista Global)
         if ($user->hasAnyRole(['admin', 'coordinador'])) {
             $data['total_projects'] = Project::count();
-            $data['pending_projects'] = Project::where('status_id', UserStatus::PENDING->value)->count();
-            $data['approved_projects'] = Project::where('status_id', UserStatus::ACTIVE->value)->count();
-            $data['active_sections'] = Section::where('is_active', true)->count();
+            $data['pending_projects'] = Project::where('estado_id', UserStatus::PENDING->value)->count();
+            $data['approved_projects'] = Project::where('estado_id', UserStatus::ACTIVE->value)->count();
+            $data['active_sections'] = Section::where('activo', true)->count();
             
             // Proyectos por trayecto (agregado en BD, sin cargar todos los modelos).
             $data['projects_by_track'] = Project::query()
-                ->join('sections', 'projects.section_id', '=', 'sections.id')
-                ->join('trayectos', 'sections.trayecto_id', '=', 'trayectos.id')
-                ->selectRaw('trayectos.name as track, count(*) as total')
-                ->groupBy('trayectos.name')
+                ->join('secciones', 'proyectos.seccion_id', '=', 'secciones.id')
+                ->join('trayectos', 'secciones.trayecto_id', '=', 'trayectos.id')
+                ->selectRaw('trayectos.nombre as track, count(*) as total')
+                ->groupBy('trayectos.nombre')
                 ->pluck('total', 'track');
                 
             // Últimas 5 minutas de tutoría (actividades recientes)
@@ -59,22 +59,22 @@ class DashboardController extends Controller
         // 2. DATOS PARA DOCENTES (Tutor / Evaluador). Se calculan también si el
         // usuario comparte roles de coordinación.
         if ($user->hasRole('docente')) {
-            $data['pending_evaluations'] = ProjectEvaluation::where('user_id', $user->id)
-                ->where('status_id', UserStatus::PENDING->value)
+            $data['pending_evaluations'] = ProjectEvaluation::where('usuario_id', $user->id)
+                ->where('estado_id', UserStatus::PENDING->value)
             ->count();
                 
             $data['tutoring_requests'] = Project::where('tutor_id', $user->id)
-                ->where('tutor_request_status_id', TutorRequestStatus::PENDING->value)
+                ->where('estado_solicitud_tutor_id', TutorRequestStatus::PENDING->value)
             ->count();
                 
             $data['my_tutor_projects'] = Project::where('tutor_id', $user->id)
-                ->where('tutor_request_status_id', TutorRequestStatus::ACCEPTED->value)
+                ->where('estado_solicitud_tutor_id', TutorRequestStatus::ACCEPTED->value)
             ->count();
         }
 
         // 3. DATOS PARA ESTUDIANTES
         if ($user->hasRole('estudiante')) {
-            $enrollment = $user->enrollments()->where('is_active', true)->first();
+            $enrollment = $user->enrollments()->where('activo', true)->first();
             
             $data['my_project'] = null;
             $data['pending_invitations'] = 0;
@@ -82,21 +82,21 @@ class DashboardController extends Controller
             $data['last_log'] = null;
 
             if ($enrollment) {
-                $projectStudent = ProjectStudent::where('enrollment_id', $enrollment->id)->first();
+                $projectStudent = ProjectStudent::where('inscripcion_id', $enrollment->id)->first();
                 
                 if ($projectStudent) {
                     $project = $projectStudent->project;
                     $data['my_project'] = $project;
                     
                     // Si ya tiene tutor aceptado, traemos las estadísticas de la bitácora
-                    if ($project->tutor_request_status_id === TutorRequestStatus::ACCEPTED->value) {
+                    if ($project->estado_solicitud_tutor_id === TutorRequestStatus::ACCEPTED->value) {
                         $data['tutor_logs_count'] = $project->tutorLogs()->count();
                         $data['last_log'] = $project->tutorLogs()->latest()->first();
                     }
                 } else {
                     // Solo buscamos invitaciones si NO tiene proyecto
-                    $data['pending_invitations'] = ProjectInvitation::where('receiver_enrollment_id', $enrollment->id)
-                        ->where('status_id', UserStatus::PENDING->value)
+                    $data['pending_invitations'] = ProjectInvitation::where('inscripcion_receptor_id', $enrollment->id)
+                        ->where('estado_id', UserStatus::PENDING->value)
                         ->count();
                 }
             }
@@ -105,13 +105,13 @@ class DashboardController extends Controller
         // 4. LÓGICA DEL CALENDARIO (Filtrada por Rol)
         $userRoles = $user->getRoleNames()->all();
 
-        $eventsQuery = Event::where('start_date', '>=', now()->startOfMonth())->orderBy('start_date', 'asc');
+        $eventsQuery = Event::where('fecha_inicio', '>=', now()->startOfMonth())->orderBy('fecha_inicio', 'asc');
 
         // Si NO es admin, mostramos los eventos visibles para cualquiera de sus roles.
         if (! $user->hasRole('admin')) {
             $eventsQuery->where(function ($query) use ($userRoles) {
                 foreach ($userRoles as $role) {
-                    $query->orWhereJsonContains('visible_to_roles', $role);
+                    $query->orWhereJsonContains('visible_para_roles', $role);
                 }
             });
         }
@@ -120,7 +120,7 @@ class DashboardController extends Controller
 
         // Agrupamos los eventos por fecha (formato Y-m-d) para pintar los puntitos en el calendario
         $data['calendar_events'] = $events->groupBy(function($event) {
-            return \Carbon\Carbon::parse($event->start_date)->format('Y-m-d');
+            return \Carbon\Carbon::parse($event->fecha_inicio)->format('Y-m-d');
         });
 
         return view('dashboard', compact('data', 'events'));

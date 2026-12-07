@@ -6,9 +6,11 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-#[Fillable(['user_id', 'action', 'description', 'ip_address'])]
+#[Fillable(['usuario_id', 'accion', 'descripcion', 'direccion_ip'])]
 class AuditLog extends Model
 {
+    protected $table = 'registros_auditoria';
+
     use HasFactory;
 
     protected static function booted(): void
@@ -20,17 +22,17 @@ class AuditLog extends Model
 
     public function user()
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class, 'usuario_id');
     }
 
     // Método Helper para registrar eventos fácilmente
-    public static function record($action, $description)
+    public static function record($action, $descripcion)
     {
         return self::create([
-            'user_id' => auth()->id(),
-            'action' => $action,
-            'description' => $description,
-            'ip_address' => request()->ip(),
+            'usuario_id' => auth()->id(),
+            'accion' => $action,
+            'descripcion' => $descripcion,
+            'direccion_ip' => request()->ip(),
         ]);
     }
 }

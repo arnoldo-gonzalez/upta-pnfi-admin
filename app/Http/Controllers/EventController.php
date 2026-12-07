@@ -12,7 +12,7 @@ class EventController extends Controller
 {
     public function index()
     {
-        $events = Event::with(['type', 'project'])->orderBy('start_date', 'desc')->paginate(10);
+        $events = Event::with(['type', 'project'])->orderBy('fecha_inicio', 'desc')->paginate(10);
         return view('events.index', compact('events'));
     }
 
@@ -34,7 +34,7 @@ class EventController extends Controller
 
         $event = Event::create($validated);
 
-        \App\Models\AuditLog::record('create_event', 'Creó el evento: ' . $event->title);
+        \App\Models\AuditLog::record('create_event', 'Creó el evento: ' . $event->titulo);
 
         $this->notifyEvent($event);
 
@@ -47,7 +47,7 @@ class EventController extends Controller
 
         $event->update($validated);
 
-        \App\Models\AuditLog::record('update_event', 'Editó el evento: ' . $event->title);
+        \App\Models\AuditLog::record('update_event', 'Editó el evento: ' . $event->titulo);
 
         return redirect()->route('events.index')->with('success', __('Event updated successfully.'));
     }
@@ -55,7 +55,7 @@ class EventController extends Controller
     private function formData(?Event $event): array
     {
         $eventTypes = EventType::all();
-        $projects = Project::orderBy('title')->get(['id', 'title']);
+        $projects = Project::orderBy('titulo')->get(['id', 'titulo']);
 
         // Lista blanca de rutas válidas por rol
         $availableRoutes = [
@@ -90,21 +90,21 @@ class EventController extends Controller
         }
 
         $validated = $request->validate([
-            'title' => ['required', 'string', 'max:255'],
-            'start_date' => $dateRules,
-            'location' => ['nullable', 'string', 'max:255'],
-            'project_id' => ['nullable', 'exists:projects,id'],
-            'event_type_id' => ['required', 'exists:event_types,id'],
-            'visible_to_roles' => ['required', 'array', 'min:1'],
-            'visible_to_roles.*' => ['in:admin,coordinador,docente,estudiante'],
-            'role_links' => ['nullable', 'array'],
-            'role_links.*' => ['nullable', 'string', 'in:coordinator.protocols,coordinator.tutorships,evaluations.coordinator.index,evaluations.teacher.index,tutors.index,tutor-logs.teacher,projects.index,tutors.student.index'],
+            'titulo' => ['required', 'string', 'max:255'],
+            'fecha_inicio' => $dateRules,
+            'ubicacion' => ['nullable', 'string', 'max:255'],
+            'proyecto_id' => ['nullable', 'exists:proyectos,id'],
+            'tipo_evento_id' => ['required', 'exists:tipos_evento,id'],
+            'visible_para_roles' => ['required', 'array', 'min:1'],
+            'visible_para_roles.*' => ['in:admin,coordinador,docente,estudiante'],
+            'enlaces_roles' => ['nullable', 'array'],
+            'enlaces_roles.*' => ['nullable', 'string', 'in:coordinator.protocols,coordinator.tutorships,evaluations.coordinator.index,evaluations.teacher.index,tutors.index,tutor-logs.teacher,projects.index,tutors.student.index'],
         ]);
 
-        // Limpiamos los role_links para quitar los vacíos
-        $roleLinks = array_filter($request->input('role_links', []));
+        // Limpiamos los enlaces_roles para quitar los vacíos
+        $roleLinks = array_filter($request->input('enlaces_roles', []));
 
-        $validated['role_links'] = empty($roleLinks) ? null : $roleLinks;
+        $validated['enlaces_roles'] = empty($roleLinks) ? null : $roleLinks;
 
         return $validated;
     }
@@ -115,13 +115,13 @@ class EventController extends Controller
         $roles = $user->getRoleNames()->all();
 
         $events = Event::with(['type', 'project'])
-            ->where('start_date', '>=', now()->startOfDay())
-            ->orderBy('start_date')
+            ->where('fecha_inicio', '>=', now()->startOfDay())
+            ->orderBy('fecha_inicio')
             ->get();
 
         if (! $user->hasRole('admin')) {
             $events = $events
-                ->filter(fn (Event $event) => count(array_intersect($roles, $event->visible_to_roles ?? [])) > 0)
+                ->filter(fn (Event $event) => count(array_intersect($roles, $event->visible_para_roles ?? [])) > 0)
                 ->values();
         }
 
@@ -159,7 +159,7 @@ class EventController extends Controller
 
     public function destroy(Event $event)
     {
-        $title = $event->title;
+        $title = $event->titulo;
         $event->delete();
 
         \App\Models\AuditLog::record('delete_event', 'Eliminó el evento: ' . $title);

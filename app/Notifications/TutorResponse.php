@@ -9,12 +9,12 @@ class TutorResponse extends Notification
 {
     use Queueable;
 
-    public $title;
+    public $titulo;
     public $message;
 
-    public function __construct($title, $message)
+    public function __construct($titulo, $message)
     {
-        $this->title = $title;
+        $this->titulo = $titulo;
         $this->message = $message;
     }
 
@@ -26,7 +26,7 @@ class TutorResponse extends Notification
     public function toArray(object $notifiable): array
     {
         return [
-            'title' => $this->title,
+            'titulo' => $this->titulo,
             'message' => $this->message,
             'url' => route('projects.index'),
         ];

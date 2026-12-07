@@ -38,31 +38,31 @@ class ProfileController extends Controller
         }
 
         $validated = $request->validated();
-        $question = $validated['security_question'] ?? null;
-        $answer = $validated['security_answer'] ?? null;
+        $question = $validated['pregunta_seguridad'] ?? null;
+        $answer = $validated['respuesta_seguridad'] ?? null;
 
-        if ($question && ! $answer && ! $user->security_answer) {
+        if ($question && ! $answer && ! $user->respuesta_seguridad) {
             return back()->withInput()->withErrors([
-                'security_answer' => __('Debes registrar una respuesta para la pregunta de seguridad.'),
+                'respuesta_seguridad' => __('Debes registrar una respuesta para la pregunta de seguridad.'),
             ]);
         }
 
         if (! $question && $answer) {
             return back()->withInput()->withErrors([
-                'security_question' => __('Debes registrar la pregunta de seguridad.'),
+                'pregunta_seguridad' => __('Debes registrar la pregunta de seguridad.'),
             ]);
         }
 
-        unset($validated['security_question'], $validated['security_answer']);
+        unset($validated['pregunta_seguridad'], $validated['respuesta_seguridad']);
 
         $user->fill($validated);
 
         if ($question) {
-            $user->security_question = $question;
+            $user->pregunta_seguridad = $question;
         }
 
         if ($answer) {
-            $user->security_answer = $answer;
+            $user->respuesta_seguridad = $answer;
         }
 
         if ($user->isDirty('email')) {

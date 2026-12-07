@@ -95,7 +95,7 @@ class BackupService
 
         return collect($disk->files($this->directory()))
             ->map(fn (string $path) => [
-                'name' => basename($path),
+                'nombre' => basename($path),
                 'path' => $path,
                 'size' => $disk->size($path),
                 'modified' => $disk->lastModified($path),

@@ -23,7 +23,7 @@ class LateSubmissionReviewed extends Notification
     public function toArray(object $notifiable): array
     {
         return [
-            'title' => $this->title,
+            'titulo' => $this->title,
             'message' => $this->message,
             'url' => route('projects.index'),
         ];

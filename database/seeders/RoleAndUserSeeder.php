@@ -36,11 +36,11 @@ class RoleAndUserSeeder extends Seeder
         $admin = User::firstOrCreate(
             ['email' => 'admin@uptamcy.com'],
             [
-                'name' => 'Admin Sistema',
+                'nombre' => 'Admin Sistema',
                 'password' => Hash::make('password'),
-                'credential' => '10000001',
-                'phone' => '04140000001',
-                'status_id' => UserStatus::ACTIVE->value,
+                'cedula' => '10000001',
+                'telefono' => '04140000001',
+                'estado_id' => UserStatus::ACTIVE->value,
             ]
         );
         $admin->assignRole($adminRole);
@@ -49,11 +49,11 @@ class RoleAndUserSeeder extends Seeder
         $coordinador = User::firstOrCreate(
             ['email' => 'coordinador@uptamcy.com'],
             [
-                'name' => 'Coordinador PNFI',
+                'nombre' => 'Coordinador PNFI',
                 'password' => Hash::make('password'),
-                'credential' => '20000002',
-                'phone' => '04140000002',
-                'status_id' => UserStatus::ACTIVE->value,
+                'cedula' => '20000002',
+                'telefono' => '04140000002',
+                'estado_id' => UserStatus::ACTIVE->value,
             ]
         );
         $coordinador->assignRole($coordinadorRole);
@@ -62,11 +62,11 @@ class RoleAndUserSeeder extends Seeder
         $docente = User::firstOrCreate(
             ['email' => 'docente@uptamcy.com'],
             [
-                'name' => 'Docente Tutor',
+                'nombre' => 'Docente Tutor',
                 'password' => Hash::make('password'),
-                'credential' => '20000003',
-                'phone' => '04140000003',
-                'status_id' => UserStatus::ACTIVE->value,
+                'cedula' => '20000003',
+                'telefono' => '04140000003',
+                'estado_id' => UserStatus::ACTIVE->value,
             ]
         );
         $docente->assignRole($docenteRole);
@@ -74,11 +74,11 @@ class RoleAndUserSeeder extends Seeder
         $docente_1 = User::firstOrCreate(
             ['email' => 'docente_1@uptamcy.com'],
             [
-                'name' => 'Docente_1 Tutor',
+                'nombre' => 'Docente_1 Tutor',
                 'password' => Hash::make('password'),
-                'credential' => '20000004',
-                'phone' => '04140000004',
-                'status_id' => UserStatus::ACTIVE->value,
+                'cedula' => '20000004',
+                'telefono' => '04140000004',
+                'estado_id' => UserStatus::ACTIVE->value,
             ]
         );
         $docente_1->assignRole($docenteRole);
@@ -86,11 +86,11 @@ class RoleAndUserSeeder extends Seeder
         $docente_2 = User::firstOrCreate(
             ['email' => 'docente_2@uptamcy.com'],
             [
-                'name' => 'Docente_2 Tutor',
+                'nombre' => 'Docente_2 Tutor',
                 'password' => Hash::make('password'),
-                'credential' => '20000005',
-                'phone' => '04140000005',
-                'status_id' => UserStatus::ACTIVE->value,
+                'cedula' => '20000005',
+                'telefono' => '04140000005',
+                'estado_id' => UserStatus::ACTIVE->value,
             ]
         );
         $docente_2->assignRole($docenteRole);
@@ -98,11 +98,11 @@ class RoleAndUserSeeder extends Seeder
         $docente_3 = User::firstOrCreate(
             ['email' => 'docente_3@uptamcy.com'],
             [
-                'name' => 'Docente_3 Tutor',
+                'nombre' => 'Docente_3 Tutor',
                 'password' => Hash::make('password'),
-                'credential' => '20000006',
-                'phone' => '04140000006',
-                'status_id' => UserStatus::ACTIVE->value,
+                'cedula' => '20000006',
+                'telefono' => '04140000006',
+                'estado_id' => UserStatus::ACTIVE->value,
             ]
         );
         $docente_3->assignRole($docenteRole);
@@ -110,11 +110,11 @@ class RoleAndUserSeeder extends Seeder
         $docente_4 = User::firstOrCreate(
             ['email' => 'docente_4@uptamcy.com'],
             [
-                'name' => 'Docente_4 Tutor',
+                'nombre' => 'Docente_4 Tutor',
                 'password' => Hash::make('password'),
-                'credential' => '20000007',
-                'phone' => '04140000007',
-                'status_id' => UserStatus::ACTIVE->value,
+                'cedula' => '20000007',
+                'telefono' => '04140000007',
+                'estado_id' => UserStatus::ACTIVE->value,
             ]
         );
         $docente_4->assignRole($docenteRole);
@@ -126,29 +126,29 @@ class RoleAndUserSeeder extends Seeder
             $estudiante = User::firstOrCreate(
                 ['email' => "estudiante_$i@uptamcy.com"],
                 [
-                    'name' => "Estudiante Prueba $i",
+                    'nombre' => "Estudiante Prueba $i",
                     'password' => Hash::make('password'),
-                    'credential' => 3000000 + $i,
-                    'phone' => '0' . (4140000004 + $i),
+                    'cedula' => 3000000 + $i,
+                    'telefono' => '0' . (4140000004 + $i),
                     // Al menos un estudiante activo para poder probar el flujo completo.
-                    'status_id' => $i === 0 ? UserStatus::ACTIVE->value : UserStatus::PENDING->value,
+                    'estado_id' => $i === 0 ? UserStatus::ACTIVE->value : UserStatus::PENDING->value,
                 ]
             );
             $estudiante->assignRole($estudianteRole);
     
             // --- INSCRIPCIÓN DEL ESTUDIANTE DE PRUEBA ---
             
-            $trayecto = Trayecto::firstOrCreate(['number' => 2], ['name' => 'Trayecto 2']);
+            $trayecto = Trayecto::firstOrCreate(['numero' => 2], ['nombre' => 'Trayecto 2']);
             $seccion = Section::firstOrCreate(
-                ['name' => 'Sección 1', 'trayecto_id' => $trayecto->id, 'period' => '2026-2027']
+                ['nombre' => 'Sección 1', 'trayecto_id' => $trayecto->id, 'periodo' => '2026-2027']
             );
     
             Enrollment::firstOrCreate([
-                'user_id' => $estudiante->id,
-                'section_id' => $seccion->id,
+                'usuario_id' => $estudiante->id,
+                'seccion_id' => $seccion->id,
             ], [
-                'is_active' => true,
-                'completed_at' => null,
+                'activo' => true,
+                'completado_en' => null,
             ]);
 
         }

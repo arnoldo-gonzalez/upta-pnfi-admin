@@ -2,7 +2,7 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="utf-8">
-    <title>{{ __($title) }}</title>
+    <title>{{ $title }}</title>
     @vite(['resources/css/app.css'])
     <style>
         body { background: white; padding: 20px; font-family: sans-serif; }
@@ -23,8 +23,8 @@
             <p class="text-sm text-gray-600">Coordinación de Proyectos Socio-Tecnológicos</p>
         </div>
         <div class="text-right">
-            <h2 class="text-lg font-bold">{{ __($title) }}</h2>
-            <p class="text-sm">{{ __('Date') }}: {{ now()->format('d/m/Y') }}</p>
+            <h2 class="text-lg font-bold">{{ $title }}</h2>
+            <p class="text-sm">{{ 'Fecha' }}: {{ now()->format('d/m/Y') }}</p>
         </div>
     </div>
 

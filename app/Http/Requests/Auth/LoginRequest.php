@@ -36,7 +36,7 @@ class LoginRequest extends FormRequest
     }
 
     /**
-     * Attempt to authenticate the request's credentials.
+     * Attempt to authenticate the request's cedulas.
      *
      * @throws ValidationException
      */
@@ -54,7 +54,7 @@ class LoginRequest extends FormRequest
             ]);
         }
 
-        if (Auth::user()->status_id !== UserStatus::ACTIVE->value) {
+        if (Auth::user()->estado_id !== UserStatus::ACTIVE->value) {
             Auth::logout();
             
             throw ValidationException::withMessages([
@@ -62,7 +62,7 @@ class LoginRequest extends FormRequest
             ]);
         }
 
-        AuditLog::record('login', 'El usuario ' . Auth::user()->name . ' inició sesión en el sistema.');
+        AuditLog::record('login', 'El usuario ' . Auth::user()->nombre . ' inició sesión en el sistema.');
 
         RateLimiter::clear($this->throttleKey());
     }

@@ -12,11 +12,11 @@ class StatusSeeder extends Seeder
      */
     public function run(): void
     {
-        Status::firstOrCreate(['id' => 1, 'name' => 'pending']);
-        Status::firstOrCreate(['id' => 2, 'name' => 'active']);
-        Status::firstOrCreate(['id' => 3, 'name' => 'rejected']);
-        Status::firstOrCreate(['id' => 4, 'name' => 'borrador']);
-        Status::firstOrCreate(['id' => 5, 'name' => 'needs_corrections']);
-        Status::firstOrCreate(['id' => 6, 'name' => 'ready_for_experts']);
+        Status::firstOrCreate(['id' => 1, 'nombre' => 'pendiente']);
+        Status::firstOrCreate(['id' => 2, 'nombre' => 'activo']);
+        Status::firstOrCreate(['id' => 3, 'nombre' => 'rechazado']);
+        Status::firstOrCreate(['id' => 4, 'nombre' => 'borrador']);
+        Status::firstOrCreate(['id' => 5, 'nombre' => 'requiere_correcciones']);
+        Status::firstOrCreate(['id' => 6, 'nombre' => 'listo_para_jurados']);
     }
 }

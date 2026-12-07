@@ -10,14 +10,16 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
-    'name',
+    'nombre',
     'trayecto_id',
-    'max_team_size',
-    'period',
-    'is_active'
+    'maximo_equipo',
+    'periodo',
+    'activo'
 ])]
 class Section extends Model
 {
+    protected $table = 'secciones';
+
     use HasFactory;
 
     public function trayecto(): BelongsTo
@@ -27,26 +29,26 @@ class Section extends Model
 
     public function enrollments(): HasMany
     {
-        return $this->hasMany(Enrollment::class);
+        return $this->hasMany(Enrollment::class, 'seccion_id');
     }
 
     public function projects(): HasMany
     {
-        return $this->hasMany(Project::class);
+        return $this->hasMany(Project::class, 'seccion_id');
     }
 
     public function teachers(): BelongsToMany
     {
-        return $this->belongsToMany(User::class, 'section_teacher')
-            ->withPivot('is_active')
+        return $this->belongsToMany(User::class, 'docentes_seccion', 'seccion_id', 'usuario_id')
+            ->withPivot('activo')
             ->withTimestamps();
     }
 
     public function activeTeacher()
     {
-        return $this->belongsToMany(User::class, 'section_teacher')
-            ->wherePivot('is_active', true)
-            ->withPivot('id', 'is_active')
+        return $this->belongsToMany(User::class, 'docentes_seccion', 'seccion_id', 'usuario_id')
+            ->wherePivot('activo', true)
+            ->withPivot('id', 'activo')
         ->withTimestamps();
     }
 }

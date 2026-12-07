@@ -23,7 +23,7 @@ class InvitationReceived extends Notification
     public function toArray(object $notifiable): array
     {
         return [
-            'title' => 'Nueva invitación a un proyecto',
+            'titulo' => 'Nueva invitación a un proyecto',
             'message' => $this->senderName . ' te invitó a unirte al proyecto "' . $this->projectTitle . '".',
             'url' => route('projects.index'),
         ];

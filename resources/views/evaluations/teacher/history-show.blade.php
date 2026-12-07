@@ -4,7 +4,7 @@
             <a href="{{ route('evaluations.teacher.history') }}" class="text-gray-500 hover:text-upta-600">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
             </a>
-            <x-heading level="h1" class="mb-0">{{ __('Timeline for') }}: {{ $project->title }}</x-heading>
+            <x-heading level="h1" class="mb-0">{{ 'Cronología de' }}: {{ $project->titulo }}</x-heading>
         </div>
 
         <div class="bg-white shadow-md rounded-lg border border-gray-200 p-6 mb-6">
@@ -17,19 +17,19 @@
                         <div class="flex justify-between items-start">
                             <div>
                                 <p class="text-sm font-bold text-gray-900">
-                                    {{ __('Submission') }} #{{ $documents->count() - $index }}
+                                    {{ 'Envio' }} #{{ $documents->count() - $index }}
                                 </p>
                                 <p class="text-xs text-gray-500">{{ $doc->created_at->format('d/m/Y h:i A') }}</p>
                                 <a href="{{ route('documents.download', $doc) }}" target="_blank" class="text-xs text-upta-600 hover:underline mt-1 inline-block">
-                                    {{ __('Download File') }} (.pdf)
+                                    {{ 'Descargar archivo' }} (.pdf)
                                 </a>
                             </div>
                         </div>
 
                         <!-- Evaluaciones de este envío -->
                         @php
-                            $evals = \App\Models\ProjectEvaluation::where('project_document_id', $doc->id)
-                                ->when(! $canSeeAll, fn ($query) => $query->where('user_id', auth()->id()))
+                            $evals = \App\Models\ProjectEvaluation::where('documento_proyecto_id', $doc->id)
+                                ->when(! $canSeeAll, fn ($query) => $query->where('usuario_id', auth()->id()))
                                 ->with('teacher')
                                 ->get();
                         @endphp
@@ -39,33 +39,33 @@
                                 @foreach($evals as $eval)
                                     @php
                                         // Resaltar si la evaluación es del docente logueado
-                                        $isMyEvaluation = $eval->user_id === auth()->id();
-                                        $bgClass = $eval->status_id === \App\Enums\UserStatus::ACTIVE->value ? 'bg-green-50 text-green-800' : ($eval->status_id === \App\Enums\UserStatus::PENDING->value ? 'bg-yellow-50 text-yellow-800' : 'bg-red-50 text-red-800');
-                                        $statusText = $eval->status_id === \App\Enums\UserStatus::ACTIVE->value ? __('Approved') : ($eval->status_id === \App\Enums\UserStatus::PENDING->value ? __('Pending') : __('Rejected'));
+                                        $isMyEvaluation = $eval->usuario_id === auth()->id();
+                                        $bgClass = $eval->estado_id === \App\Enums\UserStatus::ACTIVE->value ? 'bg-green-50 text-green-800' : ($eval->estado_id === \App\Enums\UserStatus::PENDING->value ? 'bg-yellow-50 text-yellow-800' : 'bg-red-50 text-red-800');
+                                        $statusText = $eval->estado_id === \App\Enums\UserStatus::ACTIVE->value ? 'Aprobado' : ($eval->estado_id === \App\Enums\UserStatus::PENDING->value ? 'Pendiente' : 'Rechazado');
                                     @endphp
                                     
                                     <div class="text-xs p-3 rounded border {{ $bgClass }} {{ $isMyEvaluation ? 'border-2 border-upta-400 shadow-sm' : 'border-transparent' }}">
                                         <div class="flex justify-between items-center">
                                             <strong>
-                                                {{ $eval->teacher->name }} 
-                                                @if($isMyEvaluation) <span class="ml-1 text-[10px] bg-upta-200 text-upta-800 px-1.5 py-0.5 rounded">{{ __('You') }}</span> @endif
+                                                {{ $eval->teacher->nombre }} 
+                                                @if($isMyEvaluation) <span class="ml-1 text-[10px] bg-upta-200 text-upta-800 px-1.5 py-0.5 rounded">{{ 'Tú' }}</span> @endif
                                             </strong>
                                             <span class="font-bold">{{ $statusText }}</span>
                                         </div>
                                         
-                                        @if($eval->observations)
+                                        @if($eval->observaciones)
                                             <div class="mt-2 text-gray-700 italic border-t border-black/5 pt-2">
-                                                "{{ $eval->observations }}"
+                                                "{{ $eval->observaciones }}"
                                             </div>
                                         @endif
 
                                         @php $evalCorrections = $eval->fieldCorrections; @endphp
                                         @if($evalCorrections->count() > 0)
                                             <div class="mt-2">
-                                                <div class="text-[10px] uppercase font-bold text-gray-500 mb-1">{{ __('Field Corrections') }}</div>
+                                                <div class="text-[10px] uppercase font-bold text-gray-500 mb-1">{{ 'Correcciones por Campo' }}</div>
                                                 <ul class="text-sm text-gray-700 space-y-1 list-disc pl-4">
                                                     @foreach($evalCorrections as $fc)
-                                                        <li>{{ $fc->placeholder_key }}: "{{ e($fc->correction) }}"</li>
+                                                        <li>{{ $fc->clave_marcador }}: "{{ e($fc->correccion) }}"</li>
                                                     @endforeach
                                                 </ul>
                                             </div>

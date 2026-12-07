@@ -25,9 +25,9 @@ class TutorRequested extends Notification
     public function toArray(object $notifiable): array
     {
         return [
-            'project_id' => $this->project->id,
-            'title' => 'Nueva Solicitud de Tutoría',
-            'message' => 'Has recibido una solicitud para ser tutor del proyecto: ' . $this->project->title,
+            'proyecto_id' => $this->project->id,
+            'titulo' => 'Nueva Solicitud de Tutoría',
+            'message' => 'Has recibido una solicitud para ser tutor del proyecto: ' . $this->project->titulo,
             'url' => route('tutors.index'),
         ];
     }

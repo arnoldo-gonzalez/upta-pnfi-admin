@@ -9,7 +9,7 @@ class CriteriaTypeSeeder extends Seeder
 {
     public function run(): void
     {
-        CriteriaType::firstOrCreate(['name' => 'Informe Escrito']);
-        CriteriaType::firstOrCreate(['name' => 'Desarrollo Técnico']);
+        CriteriaType::firstOrCreate(['nombre' => 'Informe Escrito']);
+        CriteriaType::firstOrCreate(['nombre' => 'Desarrollo Técnico']);
     }
 }

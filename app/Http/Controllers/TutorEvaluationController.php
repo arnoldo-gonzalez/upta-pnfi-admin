@@ -15,7 +15,7 @@ class TutorEvaluationController extends Controller
     public function create(Project $project)
     {
         // Seguridad: Solo el tutor asignado y con proyecto ACTIVE
-        if ($project->tutor_id !== auth()->id() || $project->status_id !== UserStatus::ACTIVE->value) {
+        if ($project->tutor_id !== auth()->id() || $project->estado_id !== UserStatus::ACTIVE->value) {
             abort(403, 'No tienes permiso para evaluar este proyecto.');
         }
 
@@ -27,11 +27,11 @@ class TutorEvaluationController extends Controller
         }
 
         $writtenCriteria = $criteria->filter(function ($c) {
-            return $c->type?->name === 'Informe Escrito';
+            return $c->type?->nombre === 'Informe Escrito';
         });
 
         $technicalCriteria = $criteria->filter(function ($c) {
-            return $c->type?->name === 'Desarrollo Técnico';
+            return $c->type?->nombre === 'Desarrollo Técnico';
         });
 
         return view('tutors.evaluations.checklist', compact('project', 'writtenCriteria', 'technicalCriteria'));
@@ -39,7 +39,7 @@ class TutorEvaluationController extends Controller
 
     public function store(Request $request, Project $project)
     {
-        if ($project->tutor_id !== auth()->id() || $project->status_id !== UserStatus::ACTIVE->value) {
+        if ($project->tutor_id !== auth()->id() || $project->estado_id !== UserStatus::ACTIVE->value) {
             abort(403);
         }
 
@@ -65,7 +65,7 @@ class TutorEvaluationController extends Controller
         }
 
         if (array_diff($allowedIds, $requestedIds) !== []) {
-            return back()->with('error', __('You must score every evaluation criterion.'));
+            return back()->with('error', __('You must puntaje every evaluation criterion.'));
         }
 
         // Pesos configurados por tipo (se calculan sobre todos los criterios, no
@@ -74,12 +74,12 @@ class TutorEvaluationController extends Controller
         $technicalWeight = 0;
 
         foreach ($criteria as $criterion) {
-            $typeName = $criterion->type?->name;
+            $typeName = $criterion->type?->nombre;
 
             if ($typeName === 'Informe Escrito') {
-                $writtenWeight += (int) $criterion->weight_percentage;
+                $writtenWeight += (int) $criterion->porcentaje_peso;
             } elseif ($typeName === 'Desarrollo Técnico') {
-                $technicalWeight += (int) $criterion->weight_percentage;
+                $technicalWeight += (int) $criterion->porcentaje_peso;
             } else {
                 return back()->with('error', __('The thematic axis has an invalid evaluation criterion type.'));
             }
@@ -93,17 +93,17 @@ class TutorEvaluationController extends Controller
             $writtenTotal = 0;
             $technicalTotal = 0;
 
-            foreach ($request->scores as $criteriaId => $score) {
+            foreach ($request->scores as $criteriaId => $puntaje) {
                 $criterion = $criteriaById[(int) $criteriaId];
 
                 ProjectEvaluationScore::updateOrCreate(
-                    ['project_id' => $project->id, 'evaluation_criteria_id' => $criterion->id],
-                    ['score' => $score]
+                    ['proyecto_id' => $project->id, 'criterio_evaluacion_id' => $criterion->id],
+                    ['puntaje' => $puntaje]
                 );
 
-                $weightedScore = ($score * $criterion->weight_percentage) / 100;
+                $weightedScore = ($puntaje * $criterion->porcentaje_peso) / 100;
 
-                if ($criterion->type?->name === 'Informe Escrito') {
+                if ($criterion->type?->nombre === 'Informe Escrito') {
                     $writtenTotal += $weightedScore;
                 } else {
                     $technicalTotal += $weightedScore;
@@ -115,23 +115,23 @@ class TutorEvaluationController extends Controller
             $finalTechnical = ($technicalTotal / $technicalWeight) * 100;
 
             // Umbrales
-            $isTrayecto3 = $project->section->trayecto->number == 3;
+            $isTrayecto3 = $project->section->trayecto->numero == 3;
             $minTechnical = $isTrayecto3 ? 95 : 80;
             $minWritten = 80;
 
             $approved = ($finalWritten >= $minWritten) && ($finalTechnical >= $minTechnical);
 
             $project->update([
-                'written_score' => round($finalWritten, 2),
-                'technical_score' => round($finalTechnical, 2),
-                'tutor_evaluation_status_id' => $approved ? UserStatus::ACTIVE->value : UserStatus::REJECTED->value,
-                'status_id' => $approved ? UserStatus::READY_FOR_EXPERTS->value : UserStatus::NEEDS_CORRECTIONS->value,
+                'nota_escrita' => round($finalWritten, 2),
+                'nota_tecnica' => round($finalTechnical, 2),
+                'estado_evaluacion_tutor_id' => $approved ? UserStatus::ACTIVE->value : UserStatus::REJECTED->value,
+                'estado_id' => $approved ? UserStatus::READY_FOR_EXPERTS->value : UserStatus::NEEDS_CORRECTIONS->value,
             ]);
         });
 
         AuditLog::record(
             'tutor_evaluation',
-            'Registró la evaluación del tutor para el proyecto: ' . $project->title
+            'Registró la evaluación del tutor para el proyecto: ' . $project->titulo
         );
 
         return redirect()->route('tutors.index')->with('success', __('Project evaluated successfully.'));

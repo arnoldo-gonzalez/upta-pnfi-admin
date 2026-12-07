@@ -26,21 +26,21 @@ class StudentController extends Controller
             ->with([
                 'status',
                 'enrollments' => function($query) {
-                    $query->where('is_active', true)->with('section.trayecto');
+                    $query->where('activo', true)->with('section.trayecto');
                 }
             ]);
 
         // Si es docente, solo ve a los estudiantes de sus secciones activas
         if ($currentUser->hasRole('docente')) {
             $query->whereHas('enrollments', function($q) use ($currentUser) {
-                $q->where('is_active', true)
+                $q->where('activo', true)
                   ->whereHas('section.activeTeacher', function($sub) use ($currentUser) {
-                      $sub->where('users.id', $currentUser->id);
+                      $sub->where('usuarios.id', $currentUser->id);
                   });
             });
         }
 
-        $students = $query->orderBy('name', 'asc')->paginate(15);
+        $students = $query->orderBy('nombre', 'asc')->paginate(15);
 
         return view('students.index', compact('students'));
     }
@@ -51,40 +51,40 @@ class StudentController extends Controller
     {
         $this->authorizeStudent($student, allowAdvisor: true);
 
-        if ($student->status_id !== UserStatus::PENDING->value) {
+        if ($student->estado_id !== UserStatus::PENDING->value) {
             return back()->with('error', __('Only pending students can be approved.'));
         }
 
-        $student->update(['status_id' => UserStatus::ACTIVE->value]);
+        $student->update(['estado_id' => UserStatus::ACTIVE->value]);
 
-        AuditLog::record('approve_student', 'Aprobó la cuenta del estudiante: ' . $student->name);
+        AuditLog::record('approve_student', 'Aprobó la cuenta del estudiante: ' . $student->nombre);
 
         $student->notify(new AccountStatusChanged(
             'Cuenta aprobada',
             'Tu cuenta fue aprobada. Ya puedes iniciar sesión en el sistema.'
         ));
 
-        return back()->with('success', __('The student :name has been successfully approved.', ['name' => $student->name]));
+        return back()->with('success', __('The student :name has been successfully approved.', ['nombre' => $student->nombre]));
     }
 
     public function reject(User $student)
     {
         $this->authorizeStudent($student, allowAdvisor: true);
 
-        if ($student->status_id !== UserStatus::PENDING->value) {
+        if ($student->estado_id !== UserStatus::PENDING->value) {
             return back()->with('error', __('Only pending students can be rejected.'));
         }
 
-        $student->update(['status_id' => UserStatus::REJECTED->value]);
+        $student->update(['estado_id' => UserStatus::REJECTED->value]);
 
-        AuditLog::record('reject_student', 'Rechazó la cuenta del estudiante: ' . $student->name);
+        AuditLog::record('reject_student', 'Rechazó la cuenta del estudiante: ' . $student->nombre);
 
         $student->notify(new AccountStatusChanged(
             'Cuenta rechazada',
             'Tu solicitud de registro fue rechazada. Contacta a la coordinación para más información.'
         ));
 
-        return back()->with('success', __('The student :name has been successfully rejected.', ['name' => $student->name]));
+        return back()->with('success', __('The student :name has been successfully rejected.', ['nombre' => $student->nombre]));
     }
 
     public function edit(User $student)
@@ -99,11 +99,11 @@ class StudentController extends Controller
         $this->authorizeStudent($student);
 
         $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users')->ignore($student->id)],
-            'credential' => ['required', 'numeric', 'digits_between:6,9', Rule::unique('users')->ignore($student->id)],
-            'phone' => ['required', 'numeric', 'digits_between:10,11'],
-            'status_id' => [
+            'nombre' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'string', 'email', 'max:255', Rule::unique('usuarios')->ignore($student->id)],
+            'cedula' => ['required', 'numeric', 'digits_between:6,9', Rule::unique('usuarios')->ignore($student->id)],
+            'telefono' => ['required', 'numeric', 'digits_between:10,11'],
+            'estado_id' => [
                 'required',
                 Rule::in([
                     UserStatus::PENDING->value,
@@ -115,18 +115,18 @@ class StudentController extends Controller
         ]);
 
         $student->update([
-            'name' => $request->name,
+            'nombre' => $request->nombre,
             'email' => $request->email,
-            'credential' => $request->credential,
-            'phone' => $request->phone,
-            'status_id' => $request->status_id,
+            'cedula' => $request->cedula,
+            'telefono' => $request->telefono,
+            'estado_id' => $request->estado_id,
         ]);
 
         if ($request->filled('password')) {
             $student->update(['password' => Hash::make($request->password)]);
         }
 
-        AuditLog::record('update_student', 'Editó la cuenta del estudiante: ' . $student->name);
+        AuditLog::record('update_student', 'Editó la cuenta del estudiante: ' . $student->nombre);
 
         return redirect()->route('students.index')->with('success', __('Student updated successfully.'));
     }
@@ -136,14 +136,14 @@ class StudentController extends Controller
         $this->authorizeStudent($student);
 
         if (ProjectStudent::whereHas('enrollment', function ($query) use ($student) {
-            $query->where('user_id', $student->id);
+            $query->where('usuario_id', $student->id);
         })->exists()) {
             return back()->with('error', __('This student belongs to a project and cannot be deleted. Deactivate the account instead.'));
         }
 
         $student->delete();
 
-        AuditLog::record('delete_student', 'Eliminó la cuenta del estudiante: ' . $student->name);
+        AuditLog::record('delete_student', 'Eliminó la cuenta del estudiante: ' . $student->nombre);
 
         return redirect()->route('students.index')->with('success', __('Student deleted successfully.'));
     }
@@ -168,9 +168,9 @@ class StudentController extends Controller
         // El asesor puede aprobar/rechazar, pero no editar datos ni borrar cuentas.
         if ($allowAdvisor && $currentUser->hasRole('docente')) {
             $hasAccess = $student->enrollments()
-                ->where('is_active', true)
+                ->where('activo', true)
                 ->whereHas('section.activeTeacher', function ($q) use ($currentUser) {
-                    $q->where('users.id', $currentUser->id);
+                    $q->where('usuarios.id', $currentUser->id);
                 })->exists();
 
             if ($hasAccess) {

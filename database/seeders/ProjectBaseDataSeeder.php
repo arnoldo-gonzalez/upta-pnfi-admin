@@ -15,42 +15,42 @@ class ProjectBaseDataSeeder extends Seeder
     public function run(): void
     {
         // 1. Tipos de documentos
-        DocumentType::firstOrCreate(['name' => 'Protocolo']);
-        DocumentType::firstOrCreate(['name' => 'Carta de Aceptación']);
-        DocumentType::firstOrCreate(['name' => 'Minuta de Tutoría']);
-        DocumentType::firstOrCreate(['name' => 'Informe Final']);
+        DocumentType::firstOrCreate(['nombre' => 'Protocolo']);
+        DocumentType::firstOrCreate(['nombre' => 'Carta de Aceptación']);
+        DocumentType::firstOrCreate(['nombre' => 'Minuta de Tutoría']);
+        DocumentType::firstOrCreate(['nombre' => 'Informe Final']);
 
         // 2. Etapas de evaluación
-        EvaluationStage::firstOrCreate(['name' => 'Protocolo']);
-        EvaluationStage::firstOrCreate(['name' => 'Predefensa']);
-        EvaluationStage::firstOrCreate(['name' => 'Defensa Final']);
+        EvaluationStage::firstOrCreate(['nombre' => 'Protocolo']);
+        EvaluationStage::firstOrCreate(['nombre' => 'Predefensa']);
+        EvaluationStage::firstOrCreate(['nombre' => 'Defensa Final']);
 
         $trayectos = Trayecto::all();
 
         foreach ($trayectos as $trayecto) {
-            if ($trayecto->number == 1) {
-                $eje = ThematicAxis::firstOrCreate(['name' => 'Soporte Técnico y Atención al Usuario', 'trayecto_id' => $trayecto->id]);
-                InvestigationLine::firstOrCreate(['name' => 'Mantenimiento de Equipos', 'thematic_axis_id' => $eje->id]);
-                InvestigationLine::firstOrCreate(['name' => 'Reparación de Hardware', 'thematic_axis_id' => $eje->id]);
-            } elseif ($trayecto->number == 2) {
-                $eje = ThematicAxis::firstOrCreate(['name' => 'Desarrollo de Software y Redes', 'trayecto_id' => $trayecto->id]);
-                InvestigationLine::firstOrCreate(['name' => 'Desarrollo Web', 'thematic_axis_id' => $eje->id]);
-                InvestigationLine::firstOrCreate(['name' => 'Redes', 'thematic_axis_id' => $eje->id]);
-            } elseif ($trayecto->number == 3) {
-                $eje = ThematicAxis::firstOrCreate(['name' => 'Desarrollo de Soluciones Informáticas', 'trayecto_id' => $trayecto->id]);
-                InvestigationLine::firstOrCreate(['name' => 'Software a Medida', 'thematic_axis_id' => $eje->id]);
-                InvestigationLine::firstOrCreate(['name' => 'Aplicaciones Móviles', 'thematic_axis_id' => $eje->id]);
-            } elseif ($trayecto->number == 4) {
-                $eje = ThematicAxis::firstOrCreate(['name' => 'Gestión e Implantación del Software', 'trayecto_id' => $trayecto->id]);
-                InvestigationLine::firstOrCreate(['name' => 'Implantación de Sistemas', 'thematic_axis_id' => $eje->id]);
-                InvestigationLine::firstOrCreate(['name' => 'Auditoría de Software', 'thematic_axis_id' => $eje->id]);
+            if ($trayecto->numero == 1) {
+                $eje = ThematicAxis::firstOrCreate(['nombre' => 'Soporte Técnico y Atención al Usuario', 'trayecto_id' => $trayecto->id]);
+                InvestigationLine::firstOrCreate(['nombre' => 'Mantenimiento de Equipos', 'eje_tematico_id' => $eje->id]);
+                InvestigationLine::firstOrCreate(['nombre' => 'Reparación de Hardware', 'eje_tematico_id' => $eje->id]);
+            } elseif ($trayecto->numero == 2) {
+                $eje = ThematicAxis::firstOrCreate(['nombre' => 'Desarrollo de Software y Redes', 'trayecto_id' => $trayecto->id]);
+                InvestigationLine::firstOrCreate(['nombre' => 'Desarrollo Web', 'eje_tematico_id' => $eje->id]);
+                InvestigationLine::firstOrCreate(['nombre' => 'Redes', 'eje_tematico_id' => $eje->id]);
+            } elseif ($trayecto->numero == 3) {
+                $eje = ThematicAxis::firstOrCreate(['nombre' => 'Desarrollo de Soluciones Informáticas', 'trayecto_id' => $trayecto->id]);
+                InvestigationLine::firstOrCreate(['nombre' => 'Software a Medida', 'eje_tematico_id' => $eje->id]);
+                InvestigationLine::firstOrCreate(['nombre' => 'Aplicaciones Móviles', 'eje_tematico_id' => $eje->id]);
+            } elseif ($trayecto->numero == 4) {
+                $eje = ThematicAxis::firstOrCreate(['nombre' => 'Gestión e Implantación del Software', 'trayecto_id' => $trayecto->id]);
+                InvestigationLine::firstOrCreate(['nombre' => 'Implantación de Sistemas', 'eje_tematico_id' => $eje->id]);
+                InvestigationLine::firstOrCreate(['nombre' => 'Auditoría de Software', 'eje_tematico_id' => $eje->id]);
             }
         }
 
         // 4. Estados de la solicitud de tutoría
-        TutorRequestStatus::firstOrCreate(['id' => 1, 'name' => 'sin_solicitud']);
-        TutorRequestStatus::firstOrCreate(['id' => 2, 'name' => 'pendiente']);
-        TutorRequestStatus::firstOrCreate(['id' => 3, 'name' => 'aceptada']);
-        TutorRequestStatus::firstOrCreate(['id' => 4, 'name' => 'rechazada']);
+        TutorRequestStatus::firstOrCreate(['id' => 1, 'nombre' => 'sin_solicitud']);
+        TutorRequestStatus::firstOrCreate(['id' => 2, 'nombre' => 'pendiente']);
+        TutorRequestStatus::firstOrCreate(['id' => 3, 'nombre' => 'aceptada']);
+        TutorRequestStatus::firstOrCreate(['id' => 4, 'nombre' => 'rechazada']);
     }
 }

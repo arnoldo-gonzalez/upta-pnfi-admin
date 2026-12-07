@@ -73,10 +73,10 @@ class AdminProtocolTemplateController extends Controller
 
             ProtocolTemplate::create([
                 'nombre' => $file->getClientOriginalName(),
-                'docx_path' => $filePath,
-                'schema_json' => $schema,
+                'ruta_docx' => $filePath,
+                'esquema_json' => $schema,
                 'activo' => true,
-                'created_by' => auth()->id(),
+                'creado_por' => auth()->id(),
             ]);
         });
 
@@ -97,7 +97,7 @@ class AdminProtocolTemplateController extends Controller
             'placeholders' => 'required|array',
             'placeholders.*.key' => 'required|string',
             'placeholders.*.label' => 'nullable|string|max:255',
-            'placeholders.*.type' => 'required|string|in:text,textarea,email,tel,cedula,number,date,select',
+            'placeholders.*.type' => 'required|string|in:text,textarea,email,tel,cedula,numero,date,select',
             'placeholders.*.required' => 'nullable',
             'placeholders.*.maxChars' => 'nullable|integer|min:0',
             'placeholders.*.options' => 'nullable|string',
@@ -122,7 +122,7 @@ class AdminProtocolTemplateController extends Controller
             ];
         }
 
-        $template->schema_json = $schema;
+        $template->esquema_json = $schema;
         $template->save();
 
         return redirect()->route('admin.protocolo.plantilla')

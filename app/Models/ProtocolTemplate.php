@@ -5,16 +5,18 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 
-#[Fillable(['nombre', 'docx_path', 'schema_json', 'activo', 'created_by'])]
+#[Fillable(['nombre', 'ruta_docx', 'esquema_json', 'activo', 'creado_por'])]
 class ProtocolTemplate extends Model
 {
+    protected $table = 'plantillas_protocolo';
+
     protected $casts = [
-        'schema_json' => 'array',
+        'esquema_json' => 'array',
     ];
 
     public function getSchemaAttribute()
     {
-        return $this->schema_json;
+        return $this->esquema_json;
     }
 
     public static function active()

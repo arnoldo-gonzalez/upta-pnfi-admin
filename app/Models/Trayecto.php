@@ -7,9 +7,11 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['name', 'number'])]
+#[Fillable(['nombre', 'numero'])]
 class Trayecto extends Model
 {
+    protected $table = 'trayectos';
+
     use HasFactory;
 
     public function sections(): HasMany

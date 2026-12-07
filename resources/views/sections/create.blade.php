@@ -5,7 +5,7 @@
             <a href="{{ route('sections.index') }}" class="text-gray-500 hover:text-upta-600 pt-2">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
             </a>
-            <x-heading level="h1" class="mb-0">{{ __('Create Section') }}</x-heading>
+            <x-heading level="h1" class="mb-0">{{ 'Crear Sección' }}</x-heading>
         </div>
 
         <div class="bg-white shadow-md rounded-lg p-6 border border-gray-200">
@@ -14,35 +14,35 @@
 
                 <!-- Nombre de la sección -->
                 <div class="mb-4">
-                    <label for="name" class="block text-sm font-medium text-gray-700">{{ __('Section Name') }}</label>
-                    <input type="text" name="name" id="name" value="{{ old('name') }}" 
+                    <label for="name" class="block text-sm font-medium text-gray-700">{{ 'Nombre de la Sección' }}</label>
+                    <input type="text" name="nombre" id="name" value="{{ old('nombre') }}" 
                            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-upta-500 focus:ring-upta-500" 
-                           placeholder="{{ __('E.g., Section 3') }}" required>
-                    @error('name')
+                           placeholder="{{ 'Ej: Sección 3' }}" required>
+                    @error('nombre')
                         <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                     @enderror
                 </div>
 
                 <!-- Estudiantes por grupo -->
                 <div class="mb-4">
-                    <label for="max_team_size" class="block text-sm font-medium text-gray-700">{{ __('Max students for team') }}</label>
-                    <input type="number" name="max_team_size" id="max_team_size" value="{{ old('max_team_size') }}" 
+                    <label for="maximo_equipo" class="block text-sm font-medium text-gray-700">{{ 'Máximo de estudiantes por grupo.' }}</label>
+                    <input type="numero" name="maximo_equipo" id="maximo_equipo" value="{{ old('maximo_equipo') }}" 
                            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-upta-500 focus:ring-upta-500" 
                            placeholder="1, 2, 3, ..." required>
-                    @error('max_team_size')
+                    @error('maximo_equipo')
                         <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                     @enderror
                 </div>
 
                 <!-- Trayecto -->
                 <div class="mb-6">
-                    <label for="trayecto_id" class="block text-sm font-medium text-gray-700">{{ __('Trayecto') }}</label>
+                    <label for="trayecto_id" class="block text-sm font-medium text-gray-700">{{ 'Trayecto' }}</label>
                     <select name="trayecto_id" id="trayecto_id" 
                             class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-upta-500 focus:ring-upta-500" required>
-                        <option value="">{{ __('Select a Trayecto') }}</option>
+                        <option value="">{{ 'Seleccione un Trayecto' }}</option>
                         @foreach ($trayectos as $trayecto)
                             <option value="{{ $trayecto->id }}" {{ old('trayecto_id') == $trayecto->id ? 'selected' : '' }}>
-                                {{ $trayecto->name }}
+                                {{ $trayecto->nombre }}
                             </option>
                         @endforeach
                     </select>
@@ -53,13 +53,13 @@
 
                 <!-- Asesor -->
                 <div class="mb-6">
-                    <label for="teacher_id" class="block text-sm font-medium text-gray-700">{{ __('Advisor (Teacher)') }}</label>
+                    <label for="teacher_id" class="block text-sm font-medium text-gray-700">{{ 'Asesor (Docente)' }}</label>
                     <select name="teacher_id" id="teacher_id" 
                             class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-upta-500 focus:ring-upta-500">
-                        <option value="">{{ __('Select an Advisor (Optional)') }}</option>
+                        <option value="">{{ 'Seleccione un Asesor (Opcional)' }}</option>
                         @foreach ($teachers as $teacher)
                             <option value="{{ $teacher->id }}" {{ old('teacher_id') == $teacher->id ? 'selected' : '' }}>
-                                {{ $teacher->name }} (CI: {{ $teacher->credential }})
+                                {{ $teacher->nombre }} (CI: {{ $teacher->cedula }})
                             </option>
                         @endforeach
                     </select>
@@ -70,11 +70,11 @@
 
                 <!-- Periodo -->
                 <div class="mb-4">
-                    <label for="period" class="block text-sm font-medium text-gray-700">{{ __('Academic Period') }}</label>
-                    <input type="text" name="period" id="period" value="{{ old('period', '2025-2026') }}" 
+                    <label for="periodo" class="block text-sm font-medium text-gray-700">{{ 'Periodo Académico' }}</label>
+                    <input type="text" name="periodo" id="periodo" value="{{ old('periodo', '2025-2026') }}" 
                            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-upta-500 focus:ring-upta-500" 
                            placeholder="Ej: 2025-2026" required>
-                    @error('period')
+                    @error('periodo')
                         <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                     @enderror
                 </div>
@@ -82,7 +82,7 @@
                 <!-- Botón Guardar -->
                 <div class="flex justify-end">
                     <button type="submit" class="bg-upta-600 text-white px-6 py-2 rounded-md font-semibold hover:bg-upta-700 transition shadow-sm">
-                        {{ __('Save Section') }}
+                        {{ 'Guardar Sección' }}
                     </button>
                 </div>
             </form>

@@ -18,7 +18,7 @@ class LateSubmissionController extends Controller
     {
         $isMember = $project->students()
             ->whereHas('enrollment', function ($query) {
-                $query->where('user_id', auth()->id());
+                $query->where('usuario_id', auth()->id());
             })
             ->exists();
 
@@ -27,34 +27,34 @@ class LateSubmissionController extends Controller
         }
 
         if (AcademicActivity::isOpen('protocol_submission')) {
-            return back()->with('error', __('The submission period is still open; a late request is not needed.'));
+            return back()->with('error', __('The submission periodo is still open; a late request is not needed.'));
         }
 
-        if (! in_array($project->status_id, [UserStatus::DRAFT->value, UserStatus::NEEDS_CORRECTIONS->value], true)) {
+        if (! in_array($project->estado_id, [UserStatus::DRAFT->value, UserStatus::NEEDS_CORRECTIONS->value], true)) {
             return back()->with('error', __('This project cannot request a late submission at this stage.'));
         }
 
         $request->validate([
-            'reason' => ['required', 'string', 'min:20'],
+            'motivo' => ['required', 'string', 'min:20'],
         ]);
 
-        $hasPendingRequest = LateSubmissionRequest::where('project_id', $project->id)
-            ->where('status_id', UserStatus::PENDING->value)
+        $hasPendingRequest = LateSubmissionRequest::where('proyecto_id', $project->id)
+            ->where('estado_id', UserStatus::PENDING->value)
             ->exists();
 
         // Un permiso ya consumido (flag en false) no impide pedir uno nuevo.
-        if ($hasPendingRequest || $project->allow_late_submission) {
+        if ($hasPendingRequest || $project->permitir_envio_tardio) {
             return back()->with('error', __('You already have a pending or unused approved request for this project.'));
         }
 
         LateSubmissionRequest::create([
-            'project_id' => $project->id,
-            'user_id' => auth()->id(),
-            'reason' => $request->reason,
-            'status_id' => UserStatus::PENDING->value,
+            'proyecto_id' => $project->id,
+            'usuario_id' => auth()->id(),
+            'motivo' => $request->motivo,
+            'estado_id' => UserStatus::PENDING->value,
         ]);
 
-        AuditLog::record('request_late_submission', 'Solicitó prórroga para el proyecto: ' . $project->title);
+        AuditLog::record('request_late_submission', 'Solicitó prórroga para el proyecto: ' . $project->titulo);
 
         return back()->with('success', __('Your request for late submission has been sent to the coordination.'));
     }
@@ -62,7 +62,7 @@ class LateSubmissionController extends Controller
     public function index()
     {
         $requests = LateSubmissionRequest::with(['project', 'user'])
-            ->where('status_id', UserStatus::PENDING->value)
+            ->where('estado_id', UserStatus::PENDING->value)
             ->orderBy('created_at', 'asc')
             ->paginate(10);
 
@@ -75,7 +75,7 @@ class LateSubmissionController extends Controller
             'decision' => ['required', 'in:approved,rejected'],
         ]);
 
-        if ($lateRequest->status_id !== UserStatus::PENDING->value) {
+        if ($lateRequest->estado_id !== UserStatus::PENDING->value) {
             return back()->with('error', __('This request has already been reviewed.'));
         }
 
@@ -86,29 +86,29 @@ class LateSubmissionController extends Controller
         DB::transaction(function () use ($lateRequest, $request, $newStatus) {
             $locked = LateSubmissionRequest::whereKey($lateRequest->id)->lockForUpdate()->firstOrFail();
 
-            if ($locked->status_id !== UserStatus::PENDING->value) {
+            if ($locked->estado_id !== UserStatus::PENDING->value) {
                 abort(409, 'This request has already been reviewed.');
             }
 
             $locked->update([
-                'status_id' => $newStatus,
-                'approved_by' => auth()->id(),
-                'approved_at' => now(),
+                'estado_id' => $newStatus,
+                'aprobado_por' => auth()->id(),
+                'aprobado_en' => now(),
             ]);
 
             if ($request->decision === 'approved') {
-                $locked->project->update(['allow_late_submission' => true]);
+                $locked->project->update(['permitir_envio_tardio' => true]);
             }
         });
 
         AuditLog::record(
             'review_late_submission',
-            ($request->decision === 'approved' ? 'Aprobó' : 'Rechazó') . ' la prórroga del proyecto: ' . $lateRequest->project->title
+            ($request->decision === 'approved' ? 'Aprobó' : 'Rechazó') . ' la prórroga del proyecto: ' . $lateRequest->project->titulo
         );
 
         $lateRequest->user?->notify(new LateSubmissionReviewed(
             'Solicitud de prórroga revisada',
-            'Tu solicitud para el proyecto "' . $lateRequest->project->title . '" fue '
+            'Tu solicitud para el proyecto "' . $lateRequest->project->titulo . '" fue '
                 . ($request->decision === 'approved' ? 'aprobada. Ya puedes enviar tu protocolo.' : 'rechazada.')
         ));
 

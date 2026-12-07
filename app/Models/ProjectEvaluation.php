@@ -8,32 +8,34 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['project_id', 'user_id', 'stage_id', 'status_id', 'observations', 'evaluated_at', 'project_document_id'])]
+#[Fillable(['proyecto_id', 'usuario_id', 'etapa_id', 'estado_id', 'observaciones', 'evaluated_at', 'documento_proyecto_id'])]
 class ProjectEvaluation extends Model
 {
+    protected $table = 'evaluaciones_proyecto';
+
     use HasFactory;
     
     protected $casts = ['evaluated_at' => 'datetime'];
 
     public function project(): BelongsTo { 
-        return $this->belongsTo(Project::class); 
+        return $this->belongsTo(Project::class, 'proyecto_id'); 
     }
     
     public function teacher(): BelongsTo { 
-        return $this->belongsTo(User::class, 'user_id'); 
+        return $this->belongsTo(User::class, 'usuario_id'); 
     }
     
     public function stage(): BelongsTo { 
-        return $this->belongsTo(EvaluationStage::class, 'stage_id'); 
+        return $this->belongsTo(EvaluationStage::class, 'etapa_id'); 
     }
     
     public function status(): BelongsTo { 
-        return $this->belongsTo(Status::class); 
+        return $this->belongsTo(Status::class, 'estado_id'); 
     }
 
     public function document()
     {
-        return $this->belongsTo(ProjectDocument::class, 'project_document_id');
+        return $this->belongsTo(ProjectDocument::class, 'documento_proyecto_id');
     }
 
     /**
@@ -42,7 +44,7 @@ class ProjectEvaluation extends Model
      */
     public function fieldCorrections(): HasMany
     {
-        return $this->hasMany(ProjectProtocolFieldCorrection::class, 'project_evaluation_id');
+        return $this->hasMany(ProjectProtocolFieldCorrection::class, 'evaluacion_proyecto_id');
     }
 
     /**
@@ -54,6 +56,6 @@ class ProjectEvaluation extends Model
             return collect();
         }
 
-        return $this->fieldCorrections()->pluck('correction', 'placeholder_key')->all();
+        return $this->fieldCorrections()->pluck('correccion', 'clave_marcador')->all();
     }
 }

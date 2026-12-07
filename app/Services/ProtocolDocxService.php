@@ -16,7 +16,7 @@ class ProtocolDocxService
      */
     public function generate(ProtocolTemplate $template, array $values): string
     {
-        $relative = 'protocol_templates/' . $template->docx_path;
+        $relative = 'protocol_templates/' . $template->ruta_docx;
 
         if (! Storage::disk('local')->exists($relative)) {
             throw new \RuntimeException('No se encontró el archivo de la plantilla de protocolo.');
@@ -69,7 +69,7 @@ class ProtocolDocxService
      */
     public function validationRules(ProtocolTemplate $template): array
     {
-        $placeholders = $template->schema_json ?? [];
+        $placeholders = $template->esquema_json ?? [];
 
         $rules = [];
         foreach ($placeholders as $campo) {
@@ -88,7 +88,7 @@ class ProtocolDocxService
 
             $rules[$key][] = match ($campo['type'] ?? 'text') {
                 'email' => 'email',
-                'number' => 'numeric',
+                'numero' => 'numeric',
                 'date' => 'date',
                 'tel' => 'regex:/^\+?[\d\s\-().]{7,20}$/',
                 'cedula' => 'regex:/^[VE]-?\d{1,2}\.?\d{3}\.?\d{3}$/i',

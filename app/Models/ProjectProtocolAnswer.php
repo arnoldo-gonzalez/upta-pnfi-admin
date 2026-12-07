@@ -6,10 +6,12 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['project_document_id', 'placeholder_key', 'value'])]
+#[Fillable(['documento_proyecto_id', 'clave_marcador', 'valor'])]
 class ProjectProtocolAnswer extends Model
 {
+    protected $table = 'respuestas_protocolo';
+
     public function projectDocument(): BelongsTo { 
-        return $this->belongsTo(ProjectDocument::class); 
+        return $this->belongsTo(ProjectDocument::class, 'documento_proyecto_id'); 
     }
 }

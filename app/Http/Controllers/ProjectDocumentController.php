@@ -21,15 +21,15 @@ class ProjectDocumentController extends Controller
         $disk = Storage::disk('local');
 
         // Compatibilidad con documentos antiguos guardados en el disco público.
-        if ($document->file_path && ! $disk->exists($document->file_path) && Storage::disk('public')->exists($document->file_path)) {
+        if ($document->ruta_archivo && ! $disk->exists($document->ruta_archivo) && Storage::disk('public')->exists($document->ruta_archivo)) {
             $disk = Storage::disk('public');
         }
 
-        if (! $document->file_path || ! $disk->exists($document->file_path)) {
+        if (! $document->ruta_archivo || ! $disk->exists($document->ruta_archivo)) {
             abort(404, 'File not found.');
         }
 
-        $path = $disk->path($document->file_path);
+        $path = $disk->path($document->ruta_archivo);
         $extension = strtolower(pathinfo($path, PATHINFO_EXTENSION));
         $mimeType = match ($extension) {
             'pdf' => 'application/pdf',
@@ -38,7 +38,7 @@ class ProjectDocumentController extends Controller
             default => 'application/octet-stream',
         };
 
-        $fileName = basename($document->file_path);
+        $fileName = basename($document->ruta_archivo);
 
         AuditLog::record('download_document', 'Descargó el documento de un proyecto.');
 
@@ -54,16 +54,16 @@ class ProjectDocumentController extends Controller
 
         $isMember = $project->students()
             ->whereHas('enrollment', function ($query) use ($user) {
-                $query->where('user_id', $user->id);
+                $query->where('usuario_id', $user->id);
             })
             ->exists();
 
         $isTeacher = $project->section->activeTeacher()
-            ->where('users.id', $user->id)
+            ->where('usuarios.id', $user->id)
             ->exists();
 
-        $isEvaluator = ProjectEvaluation::where('project_id', $project->id)
-            ->where('user_id', $user->id)
+        $isEvaluator = ProjectEvaluation::where('proyecto_id', $project->id)
+            ->where('usuario_id', $user->id)
             ->exists();
 
         $isCoordinator = $user->hasRole(['admin', 'coordinador']);
@@ -74,7 +74,7 @@ class ProjectDocumentController extends Controller
 
         $document = $project->documents()
             ->whereHas('type', function ($query) {
-                $query->where('name', 'Protocolo');
+                $query->where('nombre', 'Protocolo');
             })
             ->latest()
             ->first();
@@ -90,14 +90,14 @@ class ProjectDocumentController extends Controller
         }
 
         // Obtener las respuestas guardadas
-        $answers = $document->answers()->pluck('value', 'placeholder_key')->all();
+        $answers = $document->answers()->pluck('valor', 'clave_marcador')->all();
 
         // Si hay correcciones por campo (ancladas a la evaluación del docente), sobreescribimos los valores
-        $corrections = \App\Models\ProjectProtocolFieldCorrection::whereHas('projectEvaluation', function ($q) use ($document) {
-            $q->where('project_document_id', $document->id);
-        })->orderBy('id')->pluck('correction', 'placeholder_key')->all();
-        foreach ($corrections as $key => $correction) {
-            $answers[$key] = $correction;
+        $correccions = \App\Models\ProjectProtocolFieldCorrection::whereHas('projectEvaluation', function ($q) use ($document) {
+            $q->where('documento_proyecto_id', $document->id);
+        })->orderBy('id')->pluck('correccion', 'clave_marcador')->all();
+        foreach ($correccions as $key => $correccion) {
+            $answers[$key] = $correccion;
         }
 
         try {
@@ -109,7 +109,7 @@ class ProjectDocumentController extends Controller
             return back()->with('error', __('The protocol file could not be generated. Please try again.'));
         }
 
-        AuditLog::record('download_protocol', 'Descargó el protocolo del proyecto: ' . $project->title);
+        AuditLog::record('download_protocol', 'Descargó el protocolo del proyecto: ' . $project->titulo);
 
         return response()->download($tmp, 'protocolo.docx')
             ->deleteFileAfterSend(true);

@@ -19,7 +19,7 @@ class UserController extends Controller
     public function index()
     {
         $users = User::with(['roles', 'status'])
-            ->orderBy('name')
+            ->orderBy('nombre')
             ->paginate(15);
 
         return view('admin.users.index', compact('users'));
@@ -35,31 +35,31 @@ class UserController extends Controller
         $validated = $this->validateUser($request);
         $role = $validated['role'];
 
-        if ($role === 'estudiante' && empty($validated['section_id'])) {
-            return back()->withInput()->withErrors(['section_id' => __('Debes seleccionar una sección para el estudiante.')]);
+        if ($role === 'estudiante' && empty($validated['seccion_id'])) {
+            return back()->withInput()->withErrors(['seccion_id' => __('Debes seleccionar una sección para el estudiante.')]);
         }
 
         DB::transaction(function () use ($validated, $role, $request) {
             $user = User::create([
-                'name' => $validated['name'],
+                'nombre' => $validated['nombre'],
                 'email' => $validated['email'],
-                'credential' => $validated['credential'],
-                'phone' => $validated['phone'],
-                'specialty' => $role === 'docente' ? ($validated['specialty'] ?? null) : null,
-                'availability' => $role === 'docente' ? ($validated['availability'] ?? null) : null,
-                'jury_available' => $role === 'docente' ? $request->boolean('jury_available', true) : false,
+                'cedula' => $validated['cedula'],
+                'telefono' => $validated['telefono'],
+                'especialidad' => $role === 'docente' ? ($validated['especialidad'] ?? null) : null,
+                'disponibilidad' => $role === 'docente' ? ($validated['disponibilidad'] ?? null) : null,
+                'disponible_jurado' => $role === 'docente' ? $request->boolean('disponible_jurado', true) : false,
                 'password' => Hash::make($validated['password']),
-                'status_id' => $validated['status_id'],
-                'max_tutored_projects' => $role === 'docente' ? ($validated['max_tutored_projects'] ?? 5) : 0,
+                'estado_id' => $validated['estado_id'],
+                'maximo_proyectos_tutorados' => $role === 'docente' ? ($validated['maximo_proyectos_tutorados'] ?? 5) : 0,
             ]);
 
             $user->assignRole($role);
 
             if ($role === 'estudiante') {
                 Enrollment::create([
-                    'user_id' => $user->id,
-                    'section_id' => $validated['section_id'],
-                    'is_active' => true,
+                    'usuario_id' => $user->id,
+                    'seccion_id' => $validated['seccion_id'],
+                    'activo' => true,
                 ]);
             }
 
@@ -82,32 +82,32 @@ class UserController extends Controller
         $role = $validated['role'];
 
         if ((int) $user->id === (int) auth()->id()) {
-            if ($role !== 'admin' || (int) $validated['status_id'] !== UserStatus::ACTIVE->value) {
+            if ($role !== 'admin' || (int) $validated['estado_id'] !== UserStatus::ACTIVE->value) {
                 return back()->withInput()->withErrors([
                     'role' => __('No puedes quitarte tu propio rol de administrador ni desactivar tu cuenta.'),
                 ]);
             }
         }
 
-        $hasEnrollment = $user->enrollments()->where('is_active', true)->exists();
+        $hasEnrollment = $user->enrollments()->where('activo', true)->exists();
 
-        if ($role === 'estudiante' && ! $hasEnrollment && empty($validated['section_id'])) {
-            return back()->withInput()->withErrors(['section_id' => __('Debes seleccionar una sección para el estudiante.')]);
+        if ($role === 'estudiante' && ! $hasEnrollment && empty($validated['seccion_id'])) {
+            return back()->withInput()->withErrors(['seccion_id' => __('Debes seleccionar una sección para el estudiante.')]);
         }
 
         DB::transaction(function () use ($validated, $role, $user, $hasEnrollment, $request) {
             $user->update([
-                'name' => $validated['name'],
+                'nombre' => $validated['nombre'],
                 'email' => $validated['email'],
-                'credential' => $validated['credential'],
-                'phone' => $validated['phone'],
-                'specialty' => $role === 'docente' ? ($validated['specialty'] ?? null) : null,
-                'availability' => $role === 'docente' ? ($validated['availability'] ?? null) : null,
-                'jury_available' => $role === 'docente' ? $request->boolean('jury_available', true) : false,
-                'status_id' => $validated['status_id'],
-                'max_tutored_projects' => $role === 'docente'
-                    ? ($validated['max_tutored_projects'] ?? $user->max_tutored_projects ?? 5)
-                    : $user->max_tutored_projects,
+                'cedula' => $validated['cedula'],
+                'telefono' => $validated['telefono'],
+                'especialidad' => $role === 'docente' ? ($validated['especialidad'] ?? null) : null,
+                'disponibilidad' => $role === 'docente' ? ($validated['disponibilidad'] ?? null) : null,
+                'disponible_jurado' => $role === 'docente' ? $request->boolean('disponible_jurado', true) : false,
+                'estado_id' => $validated['estado_id'],
+                'maximo_proyectos_tutorados' => $role === 'docente'
+                    ? ($validated['maximo_proyectos_tutorados'] ?? $user->maximo_proyectos_tutorados ?? 5)
+                    : $user->maximo_proyectos_tutorados,
             ]);
 
             if (! empty($validated['password'])) {
@@ -118,9 +118,9 @@ class UserController extends Controller
 
             if ($role === 'estudiante' && ! $hasEnrollment) {
                 Enrollment::create([
-                    'user_id' => $user->id,
-                    'section_id' => $validated['section_id'],
-                    'is_active' => true,
+                    'usuario_id' => $user->id,
+                    'seccion_id' => $validated['seccion_id'],
+                    'activo' => true,
                 ]);
             }
 
@@ -134,41 +134,41 @@ class UserController extends Controller
     {
         return [
             'roles' => Role::orderBy('name')->pluck('name'),
-            'sections' => Section::with('trayecto')->where('is_active', true)->orderBy('name')->get(),
+            'sections' => Section::with('trayecto')->where('activo', true)->orderBy('nombre')->get(),
         ];
     }
 
     private function validateUser(Request $request, ?User $user = null): array
     {
         return $request->validate([
-            'name' => ['required', 'string', 'max:255'],
+            'nombre' => ['required', 'string', 'max:255'],
             'email' => [
                 'required',
                 'string',
                 'lowercase',
                 'email',
                 'max:255',
-                Rule::unique('users', 'email')->ignore($user?->id),
+                Rule::unique('usuarios', 'email')->ignore($user?->id),
             ],
-            'credential' => [
+            'cedula' => [
                 'required',
                 'numeric',
                 'digits_between:6,9',
-                Rule::unique('users', 'credential')->ignore($user?->id),
+                Rule::unique('usuarios', 'cedula')->ignore($user?->id),
             ],
-            'phone' => ['required', 'numeric', 'digits_between:10,11'],
-            'specialty' => ['nullable', 'string', 'max:255'],
-            'availability' => ['nullable', 'string', 'max:255'],
-            'jury_available' => ['sometimes', 'boolean'],
+            'telefono' => ['required', 'numeric', 'digits_between:10,11'],
+            'especialidad' => ['nullable', 'string', 'max:255'],
+            'disponibilidad' => ['nullable', 'string', 'max:255'],
+            'disponible_jurado' => ['sometimes', 'boolean'],
             'role' => ['required', Rule::in(['admin', 'coordinador', 'docente', 'estudiante'])],
-            'status_id' => ['required', Rule::in([
+            'estado_id' => ['required', Rule::in([
                 UserStatus::PENDING->value,
                 UserStatus::ACTIVE->value,
                 UserStatus::REJECTED->value,
             ])],
             'password' => [$user ? 'nullable' : 'required', 'string', Password::defaults()],
-            'section_id' => ['nullable', 'exists:sections,id'],
-            'max_tutored_projects' => ['nullable', 'integer', 'min:1'],
+            'seccion_id' => ['nullable', 'exists:secciones,id'],
+            'maximo_proyectos_tutorados' => ['nullable', 'integer', 'min:1'],
         ]);
     }
 }

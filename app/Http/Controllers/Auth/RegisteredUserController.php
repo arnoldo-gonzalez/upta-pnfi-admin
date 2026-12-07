@@ -33,38 +33,38 @@ class RegisteredUserController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $request->validate([
-            'name' => ['required', 'string', 'max:255'],
+            'nombre' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
-            'credential' => ['required', 'numeric', 'digits_between:6,9', 'unique:'.User::class],
-            'phone' => ['required', 'numeric', 'digits_between:10,11'],
-            'section_id' => ['required', 'exists:sections,id'], 
+            'cedula' => ['required', 'numeric', 'digits_between:6,9', 'unique:'.User::class],
+            'telefono' => ['required', 'numeric', 'digits_between:10,11'],
+            'seccion_id' => ['required', 'exists:secciones,id'], 
         ]);
 
-        $section = Section::find($request->section_id);
+        $section = Section::find($request->seccion_id);
         
-        if (!$section || !$section->is_active) {
+        if (!$section || !$section->activo) {
             return back()->withInput()->withErrors([
-                'section_id' => __('The selected section is closed or does not exist.')
+                'seccion_id' => __('The selected section is closed or does not exist.')
             ]);
         }
 
         $user = User::create([
-            'name' => $request->name,
+            'nombre' => $request->nombre,
             'email' => $request->email,
             'password' => Hash::make($request->password),
-            'credential' => $request->credential,
-            'phone' => $request->phone,
-            'status_id' => UserStatus::PENDING->value,
+            'cedula' => $request->cedula,
+            'telefono' => $request->telefono,
+            'estado_id' => UserStatus::PENDING->value,
         ]);
 
         $user->assignRole('estudiante');
 
         // CREAR LA INSCRIPCIÓN (ENROLLMENT)
         Enrollment::create([
-            'user_id' => $user->id,
-            'section_id' => $section->id,
-            'is_active' => true,
+            'usuario_id' => $user->id,
+            'seccion_id' => $section->id,
+            'activo' => true,
         ]);
 
         event(new Registered($user));

@@ -6,39 +6,41 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 
-#[Fillable(['user_id', 'section_id', 'is_active','completed_at'])]
+#[Fillable(['usuario_id', 'seccion_id', 'activo','completado_en'])]
 class Enrollment extends Model
 {
+    protected $table = 'inscripciones';
+
 
     protected $casts = [
-        'is_active' => 'boolean',
-        'completed_at' => 'datetime',
+        'activo' => 'boolean',
+        'completado_en' => 'datetime',
     ];
 
     // Una inscripción pertenece a un estudiante
     public function student(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'user_id');
+        return $this->belongsTo(User::class, 'usuario_id');
     }
 
     // Una inscripción pertenece a una sección
     public function section(): BelongsTo
     {
-        return $this->belongsTo(Section::class);
+        return $this->belongsTo(Section::class, 'seccion_id');
     }
 
     public function projectStudents()
     {
-        return $this->hasMany(ProjectStudent::class);
+        return $this->hasMany(ProjectStudent::class, 'inscripcion_id');
     }
 
     public function receivedInvitations()
     {
-        return $this->hasMany(ProjectInvitation::class, 'receiver_enrollment_id');
+        return $this->hasMany(ProjectInvitation::class, 'inscripcion_receptor_id');
     }
 
     public function sentInvitations()
     {
-        return $this->hasMany(ProjectInvitation::class, 'sender_enrollment_id');
+        return $this->hasMany(ProjectInvitation::class, 'inscripcion_emisor_id');
     }
 }

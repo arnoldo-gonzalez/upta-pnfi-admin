@@ -28,7 +28,7 @@ class SecurityQuestionPasswordController extends Controller
 
         $user = User::where('email', $validated['email'])->first();
 
-        if (! $user || ! $user->security_question || ! $user->security_answer) {
+        if (! $user || ! $user->pregunta_seguridad || ! $user->respuesta_seguridad) {
             return back()->withInput()->withErrors([
                 'email' => __('No hay una pregunta de seguridad configurada para ese correo.'),
             ]);
@@ -49,7 +49,7 @@ class SecurityQuestionPasswordController extends Controller
 
         $user = User::where('email', $email)->first();
 
-        if (! $user || ! $user->security_question) {
+        if (! $user || ! $user->pregunta_seguridad) {
             $request->session()->forget('security_reset_email');
 
             return redirect()->route('password.security.request');
@@ -57,7 +57,7 @@ class SecurityQuestionPasswordController extends Controller
 
         return view('auth.security-question-reset', [
             'email' => $user->email,
-            'question' => $user->security_question,
+            'question' => $user->pregunta_seguridad,
         ]);
     }
 
@@ -65,7 +65,7 @@ class SecurityQuestionPasswordController extends Controller
     {
         $validated = $request->validate([
             'email' => ['required', 'string', 'email'],
-            'security_answer' => ['required', 'string'],
+            'respuesta_seguridad' => ['required', 'string'],
             'password' => ['required', 'confirmed', Password::defaults()],
         ]);
 
@@ -73,7 +73,7 @@ class SecurityQuestionPasswordController extends Controller
 
         if (RateLimiter::tooManyAttempts($key, 5)) {
             return back()->withErrors([
-                'security_answer' => __('Demasiados intentos. Intenta de nuevo en :seconds segundos.', [
+                'respuesta_seguridad' => __('Demasiados intentos. Intenta de nuevo en :seconds segundos.', [
                     'seconds' => RateLimiter::availableIn($key),
                 ]),
             ]);
@@ -81,11 +81,11 @@ class SecurityQuestionPasswordController extends Controller
 
         $user = User::where('email', $validated['email'])->first();
 
-        if (! $user || ! $user->security_answer || ! Hash::check($validated['security_answer'], $user->security_answer)) {
+        if (! $user || ! $user->respuesta_seguridad || ! Hash::check($validated['respuesta_seguridad'], $user->respuesta_seguridad)) {
             RateLimiter::hit($key);
 
             return back()->withInput()->withErrors([
-                'security_answer' => __('La respuesta de seguridad no es correcta.'),
+                'respuesta_seguridad' => __('La respuesta de seguridad no es correcta.'),
             ]);
         }
 
@@ -96,7 +96,7 @@ class SecurityQuestionPasswordController extends Controller
         RateLimiter::clear($key);
         $request->session()->forget('security_reset_email');
 
-        AuditLog::record('reset_password_security_question', 'Restableció su contraseña con pregunta de seguridad.');
+        AuditLog::record('reset_password_pregunta_seguridad', 'Restableció su contraseña con pregunta de seguridad.');
 
         return redirect()->route('login')->with('status', __('Tu contraseña fue restablecida. Ya puedes iniciar sesión.'));
     }

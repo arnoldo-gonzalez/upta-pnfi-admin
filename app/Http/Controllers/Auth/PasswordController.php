@@ -25,7 +25,7 @@ class PasswordController extends Controller
             'password' => Hash::make($validated['password']),
         ]);
 
-        AuditLog::record('change_password', 'El usuario ' . $request->user()->name . ' cambió su contraseña.');
+        AuditLog::record('change_password', 'El usuario ' . $request->user()->nombre . ' cambió su contraseña.');
 
         return back()->with('status', 'password-updated');
     }

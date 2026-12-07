@@ -1,7 +1,7 @@
 <x-guest-layout>
     <!-- Contenedor con padding en móviles -->
     <div class="w-full px-4 sm:px-0">
-        <x-heading class="text-white text-center" level="h2">{{ __("Welcome back!") }}</x-heading>
+        <x-heading class="text-white text-center" level="h2">{{ '¡Bienvenido!' }}</x-heading>
 
         <!-- Session Status -->
         <x-auth-session-status class="mb-4" :status="session('status')" />
@@ -11,14 +11,14 @@
 
             <!-- Email Address -->
             <div>
-                <x-input-label for="email" :value="__('Email')" />
+                <x-input-label for="email" :value="'Correo electrónico'" />
                 <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autofocus autocomplete="username" />
                 <x-input-error :messages="$errors->get('email')" class="mt-2" />
             </div>
 
             <!-- Password -->
             <div class="mt-4">
-                <x-input-label for="password" :value="__('Password')" />
+                <x-input-label for="password" :value="'Contraseña'" />
                 <x-text-input id="password" class="block mt-1 w-full"
                                 type="password"
                                 name="password"
@@ -30,7 +30,7 @@
             <div class="block mt-4">
                 <label for="remember_me" class="inline-flex items-center">
                     <input id="remember_me" type="checkbox" class="rounded dark:bg-gray-900 border-gray-300 dark:border-gray-700 text-indigo-600 shadow-sm focus:ring-indigo-500 dark:focus:ring-indigo-600 dark:focus:ring-offset-gray-800" name="remember">
-                    <span class="ms-2 text-sm text-gray-600 dark:text-gray-400">{{ __('Remember Me') }}</span>
+                    <span class="ms-2 text-sm text-gray-600 dark:text-gray-400">{{ 'Recuérdame' }}</span>
                 </label>
             </div>
 
@@ -39,33 +39,33 @@
                 @if (Route::has('password.request'))
                     <div class="flex flex-col space-y-1">
                         <a class="underline text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:focus:ring-offset-gray-800" href="{{ route('password.request') }}">
-                            {{ __('Forgot Your Password?') }}
+                            {{ '¿Olvidaste tu contraseña?' }}
                         </a>
                         <a class="underline text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:focus:ring-offset-gray-800" href="{{ route('password.security.request') }}">
-                            {{ __('Recuperar con pregunta de seguridad') }}
+                            {{ 'Recuperar con pregunta de seguridad' }}
                         </a>
                     </div>
                 @endif
 
                 <!-- Botón w-full en móvil -->
                 <x-primary-button class="w-full sm:w-auto justify-center sm:ms-3 py-3 sm:py-2">
-                    {{ __('Log in') }}
+                    {{ 'Acceder' }}
                 </x-primary-button>
             </div>
 
             <!-- Registro de Estudiantes -->
             <div class="mt-8 text-center border-t border-gray-200 dark:border-gray-700 pt-6">
                 <p class="text-sm text-gray-600 dark:text-gray-400 mb-3">
-                    {{ __('Are you a student and don\'t have an account?') }}
+                    {{ '¿Eres estudiante y no tienes cuenta?' }}
                 </p>
 
                 <!-- Botón w-full en móvil -->
                 <a href="{{ route('register') }}" class="inline-flex w-full sm:w-auto items-center justify-center px-4 py-3 sm:py-2 text-sm font-semibold text-blue-600 border border-blue-600 rounded-md hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors duration-200">
-                    {{ __('Register to await approval') }}
+                    {{ 'Registrarme para esperar aprobación' }}
                 </a>
             
                 <p class="mt-4 text-xs text-gray-500 text-center max-w-xs mx-auto">
-                    {{ __('* Your account will require approval from the advisor before you can access the system.') }}
+                    {{ '* Tu cuenta requerirá la aprobación del asesor antes de poder acceder al sistema.' }}
                 </p>
             </div>
         </form>

@@ -1,6 +1,7 @@
 @props([
     'action', 
-    'title' => 'Are you sure?', 
+    'titulo' => null,
+    'title' => null, 
     'message' => 'This action cannot be undone.',
     'method' => 'POST', // Por defecto POST (como cerrar periodo)
     'confirmText' => 'Confirm', // Texto del botón
@@ -49,11 +50,11 @@
                         <!-- Texto -->
                         <div class="mt-3 text-center sm:ml-4 sm:mt-0 sm:text-left flex-1 min-w-0 w-full">
                             <h3 class="text-lg font-semibold leading-6 text-gray-900" id="modal-title">
-                                {{ __($title) }}
+                                {{ $titulo ?? $title ?? '¿Estás seguro?' }}
                             </h3>
                             <div class="mt-2">
                                 <p class="text-sm text-gray-500 break-words whitespace-normal">
-                                    {{ __($message) }}
+                                    {{ $message }}
                                 </p>
                             </div>
                         </div>
@@ -66,12 +67,12 @@
                         @csrf
                         @method($method)
                         <button type="submit" class="inline-flex w-full justify-center rounded-md px-3 py-2 text-sm font-semibold text-white shadow-sm sm:ml-3 sm:w-auto transition-colors {{ $buttonClass }}">
-                            {{ __($confirmText) }}
+                            {{ $confirmText }}
                         </button>
                     </form>
                     
                     <button type="button" @click="confirming = false" class="mt-3 inline-flex w-full justify-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:mt-0 sm:w-auto transition-colors">
-                        {{ __('Cancel') }}
+                        {{ 'Cancelar' }}
                     </button>
                 </div>
             </div>

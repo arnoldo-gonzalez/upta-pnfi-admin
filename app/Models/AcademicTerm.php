@@ -5,18 +5,20 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 
-#[Fillable(['name', 'period', 'start_date', 'end_date'])]
+#[Fillable(['nombre', 'periodo', 'fecha_inicio', 'fecha_fin'])]
 class AcademicTerm extends Model
 {
-    protected $casts = ['start_date' => 'date', 'end_date' => 'date'];
+    protected $table = 'trimestres_academicos';
+
+    protected $casts = ['fecha_inicio' => 'date', 'fecha_fin' => 'date'];
 
     public function activities() { 
-        return $this->hasMany(AcademicActivity::class); 
+        return $this->hasMany(AcademicActivity::class, 'trimestre_academico_id'); 
     }
     
     // Saber si estamos en este trimestre
     public static function current()
     {
-        return self::where('start_date', '<=', now())->where('end_date', '>=', now())->first();
+        return self::where('fecha_inicio', '<=', now())->where('fecha_fin', '>=', now())->first();
     }
 }
