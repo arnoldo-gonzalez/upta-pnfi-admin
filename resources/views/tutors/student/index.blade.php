@@ -57,7 +57,7 @@
                                     teachers: @js($teachersJson), 
                                     get filteredTeachers() {
                                         if (this.search === '') return this.teachers;
-                                        return this.teachers.filter(t => t.name.toLowerCase().includes(this.search.toLowerCase()));
+                                        return this.teachers.filter(t => t.nombre.toLowerCase().includes(this.search.toLowerCase()));
                                     },
                                     selectTeacher(id, name) {
                                         this.teacherId = id;
@@ -80,8 +80,8 @@
 
                                 <ul x-show="open" x-transition class="absolute z-50 mt-1 w-full bg-white shadow-lg max-h-60 rounded-md py-1 text-base ring-1 ring-black ring-opacity-5 overflow-auto focus:outline-none sm:text-sm" style="display: none;">
                                     <template x-for="teacher in filteredTeachers" :key="teacher.id">
-                                        <li @click="selectTeacher(teacher.id, teacher.name)" class="cursor-pointer select-none relative py-2 pl-3 pr-9 hover:bg-upta-50 text-gray-900">
-                                            <span x-text="teacher.name" class="font-medium"></span>
+                                        <li @click="selectTeacher(teacher.id, teacher.nombre)" class="cursor-pointer select-none relative py-2 pl-3 pr-9 hover:bg-upta-50 text-gray-900">
+                                            <span x-text="teacher.nombre" class="font-medium"></span>
                                             <span class="block text-xs text-gray-500" x-text="teacher.especialidad || '{{ 'Especialidad no registrada' }}'"></span>
                                         </li>
                                     </template>
@@ -91,7 +91,7 @@
                                 </ul>
                             </div>
 
-                            <button type="submit" :disabled="!teacherId" class="w-full bg-upta-600 text-white text-sm font-semibold px-4 py-2 rounded hover:bg-upta-700 transition disabled:opacity-50 disabled:cursor-not-allowed">
+                            <button type="submit" class="w-full bg-upta-600 text-white text-sm font-semibold px-4 py-2 rounded hover:bg-upta-700 transition disabled:opacity-50 disabled:cursor-not-allowed">
                                 {{ 'Solicitar Tutor' }}
                             </button>
                         </form>
